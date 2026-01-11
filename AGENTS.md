@@ -1,23 +1,41 @@
 # Repository Guidelines
 
 ## Project Structure & Module Organization
-- `app/`: Expo Router routes. `app/_layout.tsx` defines navigation, `app/index.tsx` is the home screen. Add new screens as files or folders under `app/`.
-- `assets/images/`: app icons, splash, and web favicon referenced from `app.json`.
-- `app-example/`: archived starter after reset; includes sample components/hooks and `app-example/scripts/reset-project.js`.
-- Config: `app.json` (Expo config), `eslint.config.js`, `tsconfig.json`, `expo-env.d.ts`, `pnpm-workspace.yaml`.
+- Monorepo layout:
+  - `apps/mobile/`: Expo (React Native) app.
+  - `apps/api/`: Cloudflare Worker API + dashboard (Vite + React).
+  - `packages/schema/`: shared Zod schemas + types used by both apps.
+- Mobile app (`apps/mobile/`)
+  - `app/`: **Expo Router routes only** (`app/_layout.tsx`, `app/index.tsx`, etc).
+  - `src/`: app logic/components/styles/features (do **not** put logic in `app/`).
+  - `assets/`: icons/splash/web favicon referenced from `app.json`.
+  - Config: `app.json`, `eslint.config.js`, `tsconfig.json`, `expo-env.d.ts`.
+- API app (`apps/api/`)
+  - `src/worker.ts`: Worker entry; registers routes.
+  - `src/routes/`: Hono route modules.
+  - `src/services/`: DB + domain logic.
+  - `src/utils/`: shared helpers (time zone, intervals, batching).
+  - `src/App.tsx`: dashboard UI (React).
+  - Config: `vite.config.ts`, `drizzle.config.ts`, `tsconfig.json`.
+- Workspace config: `pnpm-workspace.yaml`.
 
 ## Build, Test, and Development Commands
-- `npm install` / `pnpm install`: install dependencies (lockfile is `pnpm-lock.yaml` if using pnpm).
-- `npm run start`: run Expo dev server (`expo start`).
-- `npm run ios` / `npm run android` / `npm run web`: launch platform-specific dev clients.
-- `npm run lint`: run Expo ESLint rules.
-- `npm run reset-project`: reset the template (expects `scripts/reset-project.js`; if missing, see `app-example/scripts/reset-project.js`).
+- Install (workspace root): `pnpm install` (lockfile: `pnpm-lock.yaml`).
+- Mobile (`apps/mobile/`)
+  - `npm run start`: Expo dev server (`expo start`).
+  - `npm run ios` / `npm run android` / `npm run web`: platform dev clients.
+  - `npm run lint`: Expo ESLint rules.
+- API (`apps/api/`)
+  - `npm run dev`: Worker dev server (Wrangler).
+  - `npm run preview`: local Worker preview.
+  - `npm run build`: Vite build (dashboard).
+  - `npm run typecheck`: TypeScript type check.
 
 ## Coding Style & Naming Conventions
-- TypeScript + React Native; follow Expo Router conventions.
-- Use 2-space indentation and double quotes as in `app/` files; keep components functional.
-- Route files: `app/` maps to screens (e.g., `app/profile.tsx` -> `/profile`); use `_layout.tsx` for nested stacks.
-- Lint with `npm run lint` before commit.
+- TypeScript + React (RN + web). Keep components functional.
+- Mobile: use 2-space indentation and double quotes as in existing `app/` files.
+- Expo Router: route files live under `apps/mobile/app/` (e.g., `app/profile.tsx` -> `/profile`); use `_layout.tsx` for nested stacks.
+- **Important**: keep non-route logic in `apps/mobile/src/` to avoid Expo Router warnings.
 
 ## Testing Guidelines
 - No test framework configured yet. If you add tests, prefer `__tests__/` or `*.test.tsx`/`*.spec.tsx` near the feature and document the runner in `package.json`.
@@ -28,5 +46,6 @@
 - PRs should include: purpose, test steps (or “not tested”), and screenshots/GIFs for UI changes.
 
 ## Configuration & Environment Notes
-- Expo config lives in `app.json` (icons, splash, typed routes, new architecture).
-- `tsconfig.json` enables strict TypeScript and `@/*` path alias.
+- Mobile Expo config lives in `apps/mobile/app.json` (icons, splash, typed routes, new architecture).
+- Mobile `tsconfig.json` uses strict TypeScript.
+- API uses Worker bindings defined in Wrangler config (see `apps/api/`).

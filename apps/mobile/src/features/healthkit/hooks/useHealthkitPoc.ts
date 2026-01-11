@@ -43,6 +43,9 @@ import {
 import { createUploadClient } from "../services/uploadClient";
 import type {
   BgDeliveryState,
+  LastEventCountState,
+  LastEventState,
+  LastSyncTimes,
   SampleType,
   SubscriptionsState,
   UseHealthkitPocResult,
@@ -69,21 +72,15 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
     heartRate: false,
     sleep: false,
   });
-  const [lastEvent, setLastEvent] = useState<{
-    heartRate: Date | null;
-    sleep: Date | null;
-  }>({
+  const [lastEvent, setLastEvent] = useState<LastEventState>({
     heartRate: null,
     sleep: null,
   });
-  const [lastEventCount, setLastEventCount] = useState({
+  const [lastEventCount, setLastEventCount] = useState<LastEventCountState>({
     heartRate: 0,
     sleep: 0,
   });
-  const [lastSync, setLastSync] = useState<{
-    heartRate: Date | null;
-    sleep: Date | null;
-  }>({
+  const [lastSync, setLastSync] = useState<LastSyncTimes>({
     heartRate: null,
     sleep: null,
   });
@@ -343,13 +340,13 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
           heartRate: new Date(now),
         }));
 
-        await uploadClient.uploadInChunks(
-          "heartRate",
+        await uploadClient.uploadInChunks({
+          sampleType: "heartRate",
           batchId,
           samples,
           deletedSamples,
-          trigger
-        );
+          trigger,
+        });
       } catch (error) {
         await logService.appendLog({
           event: "hk_anchor_query",
@@ -501,13 +498,13 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
           await saveAnchor("sleep", anchorResult.newAnchor);
         }
 
-        await uploadClient.uploadInChunks(
-          "sleep",
+        await uploadClient.uploadInChunks({
+          sampleType: "sleep",
           batchId,
-          dedupedSamples,
+          samples: dedupedSamples,
           deletedSamples,
-          trigger
-        );
+          trigger,
+        });
       } catch (error) {
         await logService.appendLog({
           event: "hk_anchor_query",
@@ -539,22 +536,32 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
     }
     heartRateSubRef.current = subscribeToQuantitySamples(
       HEART_RATE_IDENTIFIER,
-      async (args: any) => {
+      async (args) => {
+        const count = "samples" in args ? args.samples.length : 0;
+        const error =
+          "errorMessage" in args && args.errorMessage
+            ? args.errorMessage
+            : undefined;
         await logObserverFire(
           "heartRate",
-          args?.samples?.length ?? 0,
-          args?.errorMessage
+          count,
+          error
         );
         syncHeartRate("observer");
       }
     );
     sleepSubRef.current = subscribeToCategorySamples(
       SLEEP_IDENTIFIER,
-      async (args: any) => {
+      async (args) => {
+        const count = "samples" in args ? args.samples.length : 0;
+        const error =
+          "errorMessage" in args && args.errorMessage
+            ? args.errorMessage
+            : undefined;
         await logObserverFire(
           "sleep",
-          args?.samples?.length ?? 0,
-          args?.errorMessage
+          count,
+          error
         );
         syncSleep("observer");
       }

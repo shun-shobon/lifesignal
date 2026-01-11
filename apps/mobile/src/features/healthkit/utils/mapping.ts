@@ -1,4 +1,7 @@
-import { CategoryValueSleepAnalysis } from "@kingstinct/react-native-healthkit";
+import {
+  CategoryValueSleepAnalysis,
+  type QuantitySample,
+} from "@kingstinct/react-native-healthkit";
 import type {
   DeviceInfo,
   HeartRateSample,
@@ -10,11 +13,18 @@ import Constants from "expo-constants";
 import * as Device from "expo-device";
 import * as Network from "expo-network";
 
-import type {
-  HeartRateSampleLike,
-  SampleLike,
-  SleepSampleLike,
-} from "../types";
+import type { SleepCategorySample } from "../types";
+
+type SampleCore = {
+  readonly uuid: string;
+  readonly startDate: Date;
+  readonly endDate: Date;
+  readonly sourceRevision?: {
+    readonly source?: {
+      readonly bundleIdentifier?: string;
+    };
+  };
+};
 
 export const mapBatteryState = (state: Battery.BatteryState) => {
   switch (state) {
@@ -79,43 +89,30 @@ export const mapSleepStage = (value?: number): SleepStage => {
 };
 
 export const toHeartRateSample = (
-  sample: HeartRateSampleLike,
+  sample: QuantitySample,
   deviceInfo: DeviceInfo
-): HeartRateSample | null => {
-  if (!sample.uuid) {
-    return null;
-  }
-  if (typeof sample.quantity !== "number") {
-    return null;
-  }
-  return {
-    sample_id: sample.uuid,
-    start_at: sample.startDate.toISOString(),
-    end_at: sample.endDate.toISOString(),
-    bpm: sample.quantity,
-    source_id: sample.sourceRevision?.source?.bundleIdentifier,
-    device: deviceInfo,
-  };
-};
+): HeartRateSample => ({
+  sample_id: sample.uuid,
+  start_at: sample.startDate.toISOString(),
+  end_at: sample.endDate.toISOString(),
+  bpm: sample.quantity,
+  source_id: sample.sourceRevision?.source?.bundleIdentifier,
+  device: deviceInfo,
+});
 
 export const toSleepSample = (
-  sample: SleepSampleLike,
+  sample: SleepCategorySample,
   deviceInfo: DeviceInfo
-): SleepSample | null => {
-  if (!sample.uuid) {
-    return null;
-  }
-  return {
-    sample_id: sample.uuid,
-    start_at: sample.startDate.toISOString(),
-    end_at: sample.endDate.toISOString(),
-    stage: mapSleepStage(sample.value),
-    source_id: sample.sourceRevision?.source?.bundleIdentifier,
-    device: deviceInfo,
-  };
-};
+): SleepSample => ({
+  sample_id: sample.uuid,
+  start_at: sample.startDate.toISOString(),
+  end_at: sample.endDate.toISOString(),
+  stage: mapSleepStage(sample.value),
+  source_id: sample.sourceRevision?.source?.bundleIdentifier,
+  device: deviceInfo,
+});
 
-export const buildSampleSources = (samples: readonly SampleLike[]) => {
+export const buildSampleSources = (samples: readonly SampleCore[]) => {
   const sources: Record<string, number> = {};
   samples.forEach((sample) => {
     const bundleId =
@@ -125,7 +122,7 @@ export const buildSampleSources = (samples: readonly SampleLike[]) => {
   return sources;
 };
 
-export const getSampleRange = <T extends SampleLike>(samples: readonly T[]) => {
+export const getSampleRange = <T extends SampleCore>(samples: readonly T[]) => {
   if (samples.length === 0) {
     return { earliest: null, latest: null };
   }
@@ -138,17 +135,13 @@ export const getSampleRange = <T extends SampleLike>(samples: readonly T[]) => {
   return { earliest, latest };
 };
 
-export const dedupeSamplesByUuid = <T extends SampleLike>(samples: readonly T[]) => {
+export const dedupeSamplesByUuid = <T extends SampleCore>(samples: readonly T[]) => {
   const seen = new Set<string>();
   return samples.filter((sample) => {
-    const uuid = typeof sample.uuid === "string" ? sample.uuid : null;
-    if (!uuid) {
-      return true;
-    }
-    if (seen.has(uuid)) {
+    if (seen.has(sample.uuid)) {
       return false;
     }
-    seen.add(uuid);
+    seen.add(sample.uuid);
     return true;
   });
 };
