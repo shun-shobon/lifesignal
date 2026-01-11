@@ -144,7 +144,7 @@ export default function App() {
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <p className="font-mono text-xs uppercase tracking-[0.3em] text-slate-500">
-                HealthKit Pulse Deck
+                LifeSignal Pulse Deck
               </p>
             </div>
             <div className="flex items-center gap-4">

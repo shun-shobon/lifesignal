@@ -1,4 +1,4 @@
-import type { DeviceInfo } from "@health/schema";
+import type { DeviceInfo } from "@lifesignal/schema";
 import * as Battery from "expo-battery";
 import * as FileSystem from "expo-file-system/legacy";
 import * as Network from "expo-network";
@@ -13,7 +13,7 @@ import { formatDateKey } from "../utils/date";
 import { mapBatteryState, mapNetwork } from "../utils/mapping";
 
 const LOG_DIR = FileSystem.documentDirectory
-  ? `${FileSystem.documentDirectory}Logs/healthkit/`
+  ? `${FileSystem.documentDirectory}Logs/lifesignal/`
   : null;
 
 type LogServiceConfig = {

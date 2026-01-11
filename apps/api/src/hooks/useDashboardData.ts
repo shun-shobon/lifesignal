@@ -4,8 +4,8 @@ import type {
   PruneResponse,
   SleepTodayResponse,
   SleepWeekResponse,
-} from "@health/schema";
-import { PruneResponseSchema } from "@health/schema";
+} from "@lifesignal/schema";
+import { PruneResponseSchema } from "@lifesignal/schema";
 
 import { getTimeZone } from "../utils/format";
 

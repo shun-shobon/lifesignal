@@ -1,4 +1,4 @@
-name = "healthkit-api"
+name = "lifesignal"
 compatibility_date = "2026-01-11"
 main = "src/worker.ts"
 
@@ -9,8 +9,8 @@ not_found_handling = "single-page-application"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "healthkit"
-database_id = "REPLACE_WITH_DATABASE_ID"
+database_name = "lifesignal"
+database_id = "733e2d9c-8be9-480a-9b7c-20eadb7ea4cf"
 migrations_dir = "drizzle/migrations"
 
 [observability]

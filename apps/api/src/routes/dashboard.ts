@@ -3,7 +3,7 @@ import {
   HeartRateSeriesResponseSchema,
   SleepTodayResponseSchema,
   SleepWeekResponseSchema,
-} from "@health/schema";
+} from "@lifesignal/schema";
 
 import type { Env } from "../types";
 import { getDb } from "../services/db";

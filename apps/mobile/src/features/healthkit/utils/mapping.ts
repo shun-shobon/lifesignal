@@ -7,7 +7,7 @@ import type {
   HeartRateSample,
   SleepSample,
   SleepStage,
-} from "@health/schema";
+} from "@lifesignal/schema";
 import * as Battery from "expo-battery";
 import Constants from "expo-constants";
 import * as Device from "expo-device";

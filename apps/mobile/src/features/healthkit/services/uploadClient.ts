@@ -4,7 +4,7 @@ import {
   type DeviceInfo,
   type HeartRateUpload,
   type SleepUpload,
-} from "@health/schema";
+} from "@lifesignal/schema";
 import type { DeletedSample, QuantitySample } from "@kingstinct/react-native-healthkit";
 
 import { LOG_MAX_RESPONSE_BODY_CHARS, UPLOAD_BATCH_SIZE } from "../../../lib/constants";

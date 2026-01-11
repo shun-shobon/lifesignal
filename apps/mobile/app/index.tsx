@@ -42,7 +42,7 @@ export default function Index() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>HealthKit PoC Console</Text>
+      <Text style={styles.title}>LifeSignal Console</Text>
       {!isIOS ? (
         <Text style={styles.warning}>
           iOS実機でのみ動作します（Expo Go不可）。

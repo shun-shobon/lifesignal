@@ -1,5 +1,5 @@
 {
-  "name": "healthkit-api",
+  "name": "@lifesignal/api",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@health/schema": "workspace:*",
+    "@lifesignal/schema": "workspace:*",
     "drizzle-orm": "^0.38.3",
     "hono": "^4.11.3",
     "react": "19.1.0",

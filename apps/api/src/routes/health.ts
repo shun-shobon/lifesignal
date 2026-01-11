@@ -3,7 +3,7 @@ import type { Context } from "hono";
 import {
   HeartRateUploadSchema,
   SleepUploadSchema,
-} from "@health/schema";
+} from "@lifesignal/schema";
 
 import type { Env } from "../types";
 import { getDb } from "../services/db";

@@ -1,5 +1,5 @@
 {
-  "name": "react-native-playground",
+  "name": "@lifesignal/mobile",
   "main": "expo-router/entry",
   "version": "1.0.0",
   "scripts": {
@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
-    "@health/schema": "workspace:*",
+    "@lifesignal/schema": "workspace:*",
     "@kingstinct/react-native-healthkit": "^13.1.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-navigation/bottom-tabs": "^7.4.0",

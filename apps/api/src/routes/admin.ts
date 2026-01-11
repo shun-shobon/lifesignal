@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { lt } from "drizzle-orm";
-import { PruneRequestSchema, PruneResponseSchema } from "@health/schema";
+import { PruneRequestSchema, PruneResponseSchema } from "@lifesignal/schema";
 
 import type { Env } from "../types";
 import { heartRateSamples, sleepSamples } from "../db/schema";

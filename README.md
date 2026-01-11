@@ -1,4 +1,4 @@
-# HealthKit Workspace
+# LifeSignal Workspace
 
 This repo is a pnpm workspace.
 
