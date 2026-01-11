@@ -1,4 +1,10 @@
+packages:
+  - apps/*
+
 nodeLinker: hoisted
 
 onlyBuiltDependencies:
+  - esbuild
+  - sharp
   - unrs-resolver
+  - workerd
