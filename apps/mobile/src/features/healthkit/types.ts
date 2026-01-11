@@ -19,6 +19,8 @@ export type BySampleType<T> = Record<SampleType, T>;
 export type PersistedSettings = {
   bgDelivery?: { heartRate?: boolean; sleep?: boolean };
   subscriptions?: { heartRate?: boolean; sleep?: boolean };
+  baseUrl?: string;
+  apiToken?: string;
 };
 
 export type LastSyncTimes = BySampleType<Date | null>;
@@ -36,12 +38,20 @@ export type UseHealthkitPocResult = {
   authStatus: AuthStatus;
   bgDelivery: BgDeliveryState;
   subscriptions: SubscriptionsState;
+  apiBaseUrl: string;
+  apiBaseUrlInput: string;
+  apiToken: string;
+  apiTokenInput: string;
   lastEvent: LastEventState;
   lastEventCount: LastEventCountState;
   lastSync: LastSyncTimes;
   logPath: string;
   logCount: number;
   statusMessage: string | null;
+  setApiBaseUrlInput: (value: string) => void;
+  saveApiBaseUrl: () => Promise<void>;
+  setApiTokenInput: (value: string) => void;
+  saveApiToken: () => Promise<void>;
   handleRequestAuthorization: () => Promise<void>;
   toggleBackgroundDelivery: (sampleType: SampleType, enable: boolean) => Promise<void>;
   startSubscriptions: () => Promise<void>;

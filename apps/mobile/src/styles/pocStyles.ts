@@ -53,6 +53,22 @@ export const styles = StyleSheet.create({
     fontSize: 13,
     textAlign: "right",
   },
+  helperText: {
+    color: "#6b7280",
+    fontSize: 12,
+    marginBottom: 8,
+  },
+  textInput: {
+    borderColor: "#d1d5db",
+    borderRadius: 8,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    fontSize: 14,
+    color: "#111827",
+    backgroundColor: "#f9fafb",
+    marginBottom: 10,
+  },
   button: {
     backgroundColor: "#2f6fed",
     paddingVertical: 10,

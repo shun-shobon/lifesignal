@@ -33,5 +33,5 @@ export const STORAGE_KEYS = {
   sleepAnchor: "hk_anchor_sleep",
 };
 
-export const API_BASE_URL = "https://dev.s2n.tech";
-export const API_TOKEN = "";
+export const DEFAULT_API_BASE_URL = "";
+export const DEFAULT_API_TOKEN = "";

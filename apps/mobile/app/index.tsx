@@ -1,5 +1,5 @@
 import React from "react";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, TextInput, View } from "react-native";
 
 import { ActionButton } from "../src/components/ActionButton";
 import { StatusRow } from "../src/components/StatusRow";
@@ -12,12 +12,20 @@ export default function Index() {
     authStatus,
     bgDelivery,
     subscriptions,
+    apiBaseUrl,
+    apiBaseUrlInput,
+    apiToken,
+    apiTokenInput,
     lastEvent,
     lastEventCount,
     lastSync,
     logPath,
     logCount,
     statusMessage,
+    setApiBaseUrlInput,
+    saveApiBaseUrl,
+    setApiTokenInput,
+    saveApiToken,
     handleRequestAuthorization,
     toggleBackgroundDelivery,
     startSubscriptions,
@@ -68,6 +76,49 @@ export default function Index() {
           value={`心拍 ${lastEventCount.heartRate} / 睡眠 ${lastEventCount.sleep}`}
         />
         <StatusRow label="ログ保存先" value={logPath} />
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>API送信先</Text>
+        <StatusRow label="保存済みURL" value={apiBaseUrl || "(未設定)"} />
+        <StatusRow
+          label="保存済みトークン"
+          value={apiToken ? "設定済み" : "(未設定)"}
+        />
+        <Text style={styles.helperText}>
+          未入力の場合はAPI送信を行いません。
+        </Text>
+        <TextInput
+          style={styles.textInput}
+          placeholder="https://example.com"
+          value={apiBaseUrlInput}
+          onChangeText={setApiBaseUrlInput}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="url"
+        />
+        <ActionButton
+          label="URLを保存"
+          onPress={saveApiBaseUrl}
+          disabled={apiBaseUrlInput.trim() === apiBaseUrl}
+        />
+        <Text style={styles.helperText}>
+          トークン未入力の場合はAuthorizationヘッダーを付与しません。
+        </Text>
+        <TextInput
+          style={styles.textInput}
+          placeholder="Bearer トークン"
+          value={apiTokenInput}
+          onChangeText={setApiTokenInput}
+          autoCapitalize="none"
+          autoCorrect={false}
+          secureTextEntry
+        />
+        <ActionButton
+          label="トークンを保存"
+          onPress={saveApiToken}
+          disabled={apiTokenInput.trim() === apiToken}
+        />
       </View>
 
       <View style={styles.section}>

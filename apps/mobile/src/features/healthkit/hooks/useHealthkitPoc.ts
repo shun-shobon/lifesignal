@@ -10,6 +10,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Platform } from "react-native";
 
 import {
+  DEFAULT_API_BASE_URL,
+  DEFAULT_API_TOKEN,
   DEFAULT_SLEEP_LOOKBACK_DAYS,
   HEART_RATE_FALLBACK_HOURS,
   HEART_RATE_IDENTIFIER,
@@ -72,6 +74,10 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
     heartRate: false,
     sleep: false,
   });
+  const [apiBaseUrl, setApiBaseUrl] = useState(DEFAULT_API_BASE_URL);
+  const [apiBaseUrlInput, setApiBaseUrlInput] = useState(DEFAULT_API_BASE_URL);
+  const [apiToken, setApiToken] = useState(DEFAULT_API_TOKEN);
+  const [apiTokenInput, setApiTokenInput] = useState(DEFAULT_API_TOKEN);
   const [lastEvent, setLastEvent] = useState<LastEventState>({
     heartRate: null,
     sleep: null,
@@ -114,8 +120,10 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
       createUploadClient({
         deviceInfo,
         appendLog: logService.appendLog,
+        baseUrl: apiBaseUrl,
+        apiToken,
       }),
-    [deviceInfo, logService]
+    [apiBaseUrl, apiToken, deviceInfo, logService]
   );
 
   useEffect(() => {
@@ -150,6 +158,26 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
     setStatusMessage(message);
     statusTimeoutRef.current = setTimeout(() => setStatusMessage(null), 4000);
   }, []);
+
+  const saveApiBaseUrl = useCallback(async () => {
+    const nextBaseUrl = apiBaseUrlInput.trim();
+    setApiBaseUrl(nextBaseUrl);
+    setApiBaseUrlInput(nextBaseUrl);
+    await persistSettings(bgDeliveryRef.current, subscriptions, nextBaseUrl);
+    updateStatus(
+      nextBaseUrl ? "API URLを保存しました" : "API URLをクリアしました"
+    );
+  }, [apiBaseUrlInput, subscriptions, updateStatus]);
+
+  const saveApiToken = useCallback(async () => {
+    const nextToken = apiTokenInput.trim();
+    setApiToken(nextToken);
+    setApiTokenInput(nextToken);
+    await persistSettings(bgDeliveryRef.current, subscriptions, undefined, nextToken);
+    updateStatus(
+      nextToken ? "APIトークンを保存しました" : "APIトークンをクリアしました"
+    );
+  }, [apiTokenInput, subscriptions, updateStatus]);
 
   const handleRequestAuthorization = useCallback(async () => {
     if (!isIOS) {
@@ -594,9 +622,17 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
       heartRate: Boolean(parsed.subscriptions?.heartRate),
       sleep: Boolean(parsed.subscriptions?.sleep),
     };
+    const restoredBaseUrl =
+      typeof parsed.baseUrl === "string" ? parsed.baseUrl : DEFAULT_API_BASE_URL;
+    const restoredToken =
+      typeof parsed.apiToken === "string" ? parsed.apiToken : DEFAULT_API_TOKEN;
     bgDeliveryRef.current = restoredBg;
     setBgDelivery(restoredBg);
     setSubscriptions(restoredSubs);
+    setApiBaseUrl(restoredBaseUrl);
+    setApiBaseUrlInput(restoredBaseUrl);
+    setApiToken(restoredToken);
+    setApiTokenInput(restoredToken);
 
     const failures: SampleType[] = [];
     if (restoredBg.heartRate) {
@@ -725,12 +761,20 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
     authStatus,
     bgDelivery,
     subscriptions,
+    apiBaseUrl,
+    apiBaseUrlInput,
+    apiToken,
+    apiTokenInput,
     lastEvent,
     lastEventCount,
     lastSync,
     logPath: logService.logPathLabel,
     logCount,
     statusMessage,
+    setApiBaseUrlInput,
+    saveApiBaseUrl,
+    setApiTokenInput,
+    saveApiToken,
     handleRequestAuthorization,
     toggleBackgroundDelivery,
     startSubscriptions,

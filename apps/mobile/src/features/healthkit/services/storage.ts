@@ -27,12 +27,36 @@ export const persistAuthStatus = async (status: AuthStatus) => {
 
 export const persistSettings = async (
   bgDelivery: BgDeliveryState,
-  subscriptions: SubscriptionsState
+  subscriptions: SubscriptionsState,
+  baseUrl?: string,
+  apiToken?: string
 ) => {
   const payload: PersistedSettings = {
     bgDelivery,
     subscriptions,
   };
+  if (typeof baseUrl === "string") {
+    payload.baseUrl = baseUrl;
+  }
+  if (typeof apiToken === "string") {
+    payload.apiToken = apiToken;
+  }
+  if (typeof baseUrl !== "string" || typeof apiToken !== "string") {
+    const raw = await AsyncStorage.getItem(STORAGE_KEYS.settings);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw) as PersistedSettings;
+        if (typeof parsed.baseUrl === "string" && typeof baseUrl !== "string") {
+          payload.baseUrl = parsed.baseUrl;
+        }
+        if (typeof parsed.apiToken === "string" && typeof apiToken !== "string") {
+          payload.apiToken = parsed.apiToken;
+        }
+      } catch {
+        // ignore invalid stored settings
+      }
+    }
+  }
   await AsyncStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(payload));
 };
 

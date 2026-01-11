@@ -7,12 +7,7 @@ import {
 } from "@health/schema";
 import type { DeletedSample, QuantitySample } from "@kingstinct/react-native-healthkit";
 
-import {
-  API_BASE_URL,
-  API_TOKEN,
-  LOG_MAX_RESPONSE_BODY_CHARS,
-  UPLOAD_BATCH_SIZE,
-} from "../../../lib/constants";
+import { LOG_MAX_RESPONSE_BODY_CHARS, UPLOAD_BATCH_SIZE } from "../../../lib/constants";
 import type { LogEvent, SampleType, SleepCategorySample } from "../types";
 import { chunkArray, createRequestId, hashString, safeTruncate } from "../utils/hash";
 import { toHeartRateSample, toSleepSample } from "../utils/mapping";
@@ -40,12 +35,18 @@ export type UploadClient = {
 type UploadClientConfig = {
   deviceInfo: DeviceInfo;
   appendLog: (event: LogEvent) => Promise<void>;
+  baseUrl: string;
+  apiToken: string;
 };
 
 export const createUploadClient = ({
   deviceInfo,
   appendLog,
+  baseUrl,
+  apiToken,
 }: UploadClientConfig): UploadClient => {
+  const resolvedBaseUrl = baseUrl.trim();
+  const resolvedToken = apiToken.trim();
   const uploadBatch = async (
     sampleType: SampleType,
     batchId: string,
@@ -61,11 +62,11 @@ export const createUploadClient = ({
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
-    if (API_TOKEN) {
-      headers.Authorization = `Bearer ${API_TOKEN}`;
+    if (resolvedToken) {
+      headers.Authorization = `Bearer ${resolvedToken}`;
     }
 
-    if (!API_BASE_URL) {
+    if (!resolvedBaseUrl) {
       await appendLog({
         event: "upload_attempt",
         batch_id: batchId,
@@ -89,7 +90,7 @@ export const createUploadClient = ({
       return;
     }
 
-    const url = `${API_BASE_URL}${endpoint}`;
+    const url = `${resolvedBaseUrl}${endpoint}`;
     const started = Date.now();
     let status: number | null = null;
     let responseBody: string | null = null;
