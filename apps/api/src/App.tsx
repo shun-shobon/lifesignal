@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   Bar,
   BarChart,
@@ -10,255 +10,34 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type {
-  HeartRateSeriesResponse,
-  PruneResponse,
-  SleepTodayResponse,
-  SleepWeekResponse,
-} from "@health/schema";
-import { PruneResponseSchema } from "@health/schema";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-const formatDuration = (minutes: number) => {
-  const hours = Math.floor(minutes / 60);
-  const remainder = minutes % 60;
-  if (hours <= 0) {
-    return `${remainder}m`;
-  }
-  if (remainder === 0) {
-    return `${hours}h`;
-  }
-  return `${hours}h ${remainder}m`;
-};
-
-const formatDateLabel = (dateKey: string) => {
-  const [year, month, day] = dateKey.split("-").map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return date.toLocaleDateString("ja-JP", {
-    month: "short",
-    day: "numeric",
-  });
-};
-
-const formatTimeLabel = (date: Date) =>
-  date.toLocaleTimeString("ja-JP", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-
-const formatTimeTick = (value: number) =>
-  new Date(value).toLocaleTimeString("ja-JP", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-
-const formatSleepHourTick = (value: number) => {
-  const hour = (18 + value) % 24;
-  const label = String(Math.floor(hour)).padStart(2, "0");
-  return `${label}:00`;
-};
-
-const fetchJson = async <T,>(url: string): Promise<T> => {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`);
-  }
-  return (await response.json()) as T;
-};
-
-const getTimeZone = () => {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone;
-  } catch {
-    return "UTC";
-  }
-};
-
-type SleepChartDatum = {
-  dateKey: string;
-  label: string;
-  total: number;
-  intervals: { start: number; end: number; stage: string }[];
-};
-
-const SleepBarShape = (props: {
-  x?: number;
-  y?: number;
-  width?: number;
-  height?: number;
-  payload?: SleepChartDatum;
-}) => {
-  const x = props.x ?? 0;
-  const y = props.y ?? 0;
-  const width = props.width ?? 0;
-  const height = props.height ?? 0;
-  const payload = props.payload;
-
-  const trackHeight = Math.min(height, 28);
-  const trackY = y + (height - trackHeight) / 2;
-  const radius = 0;
-
-  if (!payload) {
-    return null;
-  }
-
-  const stageColors = Object.fromEntries(
-    sleepStageMeta.map((item) => [item.key, item.color])
-  );
-  const intervals = payload.intervals ?? [];
-  return (
-    <g>
-      <rect
-        x={x}
-        y={trackY}
-        width={width}
-        height={trackHeight}
-        rx={radius}
-        fill="rgba(20, 138, 122, 0.08)"
-        stroke="rgba(20, 138, 122, 0.2)"
-      />
-      {intervals.length === 0 ? (
-        <text
-          x={x + width / 2}
-          y={trackY + trackHeight / 2 + 4}
-          textAnchor="middle"
-          fontSize={12}
-          fill="#6b6b6b"
-        >
-          --
-        </text>
-      ) : (
-        intervals.map((interval, index) => {
-          const left = x + (interval.start / 24) * width;
-          const span = Math.max(2, ((interval.end - interval.start) / 24) * width);
-          const color = stageColors[interval.stage] ?? "#d4d4d8";
-          return (
-            <rect
-              key={`${payload.dateKey}-${index}`}
-              x={left}
-              y={trackY + 2}
-              width={span}
-              height={trackHeight - 4}
-              rx={0}
-              fill={color}
-            />
-          );
-        })
-      )}
-    </g>
-  );
-};
-
-const HeartRateTooltip = (props: {
-  active?: boolean;
-  label?: number;
-  payload?: { value?: number }[];
-}) => {
-  if (!props.active || !props.payload?.length) {
-    return null;
-  }
-  const value = props.payload[0]?.value ?? 0;
-  const label = props.label ? formatTimeTick(props.label) : "";
-  return (
-    <div className="rounded-xl border border-black/10 bg-white/90 px-3 py-2 text-sm shadow-[0_24px_60px_rgba(15,15,15,0.12)]">
-      <p className="font-mono text-xs text-slate-500">{label}</p>
-      <p className="font-semibold text-slate-900">{Math.round(value)} bpm</p>
-    </div>
-  );
-};
-
-const sleepStageMeta = [
-  { key: "asleepDeep", label: "Deep", color: "#0e9488" },
-  { key: "asleepCore", label: "Core", color: "#1aa59a" },
-  { key: "asleepREM", label: "REM", color: "#4c7dff" },
-  { key: "asleepUnspecified", label: "Unspec", color: "#9aa4b2" },
-  { key: "inBed", label: "In Bed", color: "#b8b1a4" },
-  { key: "awake", label: "Awake", color: "#f4b183" },
-  { key: "unknown", label: "Unknown", color: "#d4d4d8" },
-] as const;
+import { HeartRateTooltip } from "./components/HeartRateTooltip";
+import { SleepBarShape } from "./components/SleepBarShape";
+import { sleepStageMeta } from "./constants/sleepStages";
+import { useDashboardData } from "./hooks/useDashboardData";
+import type { SleepChartDatum } from "./types/dashboard";
+import {
+  formatDateLabel,
+  formatDuration,
+  formatSleepHourTick,
+  formatTimeLabel,
+  formatTimeTick,
+} from "./utils/format";
 
 export default function App() {
-  const [heartRate, setHeartRate] = useState<HeartRateSeriesResponse | null>(
-    null
-  );
-  const [sleepToday, setSleepToday] = useState<SleepTodayResponse | null>(null);
-  const [sleepWeek, setSleepWeek] = useState<SleepWeekResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
-  const [pruneDays, setPruneDays] = useState(30);
-  const [pruneStatus, setPruneStatus] = useState<string | null>(null);
-  const [pruneBusy, setPruneBusy] = useState(false);
-
-  const fetchData = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const now = new Date();
-      const from = new Date(now.getTime() - DAY_MS);
-      const tz = getTimeZone();
-      const [heartRateData, sleepTodayData, sleepWeekData] = await Promise.all([
-        fetchJson<HeartRateSeriesResponse>(
-          `/api/dashboard/heart-rate?from=${encodeURIComponent(
-            from.toISOString()
-          )}&to=${encodeURIComponent(now.toISOString())}`
-        ),
-        fetchJson<SleepTodayResponse>(
-          `/api/dashboard/sleep/today?tz=${encodeURIComponent(tz)}`
-        ),
-        fetchJson<SleepWeekResponse>(
-          `/api/dashboard/sleep/week?tz=${encodeURIComponent(tz)}`
-        ),
-      ]);
-      setHeartRate(heartRateData);
-      setSleepToday(sleepTodayData);
-      setSleepWeek(sleepWeekData);
-      setUpdatedAt(new Date());
-    } catch (fetchError) {
-      setError(
-        fetchError instanceof Error
-          ? fetchError.message
-          : "データ取得に失敗しました"
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void fetchData();
-  }, [fetchData]);
-
-  const handlePrune = useCallback(async () => {
-    setPruneStatus(null);
-    setPruneBusy(true);
-    try {
-      const response = await fetch("/api/admin/prune", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ older_than_days: pruneDays }),
-      });
-      if (!response.ok) {
-        throw new Error(`${response.status} ${response.statusText}`);
-      }
-      const data = PruneResponseSchema.parse(
-        (await response.json()) as PruneResponse
-      );
-      setPruneStatus(
-        `削除完了: 心拍 ${data.deleted.heart_rate} / 睡眠 ${data.deleted.sleep}`
-      );
-      await fetchData();
-    } catch (pruneError) {
-      setPruneStatus(
-        pruneError instanceof Error
-          ? `削除失敗: ${pruneError.message}`
-          : "削除に失敗しました"
-      );
-    } finally {
-      setPruneBusy(false);
-    }
-  }, [fetchData, pruneDays]);
+  const {
+    heartRate,
+    sleepToday,
+    sleepWeek,
+    error,
+    loading,
+    updatedAt,
+    pruneDays,
+    setPruneDays,
+    pruneStatus,
+    pruneBusy,
+    handlePrune,
+  } = useDashboardData();
 
   const heartRateStats = useMemo(() => {
     if (!heartRate || heartRate.points.length === 0) {

@@ -1,14 +1,10 @@
 import React from "react";
 import { ScrollView, Text, View } from "react-native";
 
-import { ActionButton } from "./_components/ActionButton";
-import { useHealthkitPoc } from "./_hooks/useHealthkitPoc";
-import { styles } from "./_styles/pocStyles";
-
-type StatusRowProps = {
-  label: string;
-  value: string;
-};
+import { ActionButton } from "../src/components/ActionButton";
+import { StatusRow } from "../src/components/StatusRow";
+import { useHealthkitPoc } from "../src/features/healthkit/hooks/useHealthkitPoc";
+import { styles } from "../src/styles/pocStyles";
 
 export default function Index() {
   const {
@@ -149,14 +145,5 @@ export default function Index() {
         />
       </View>
     </ScrollView>
-  );
-}
-
-function StatusRow({ label, value }: StatusRowProps) {
-  return (
-    <View style={styles.row}>
-      <Text style={styles.label}>{label}</Text>
-      <Text style={styles.value}>{value}</Text>
-    </View>
   );
 }

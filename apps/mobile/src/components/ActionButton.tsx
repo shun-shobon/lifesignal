@@ -1,7 +1,7 @@
 import React from "react";
 import { Pressable, Text } from "react-native";
 
-import { styles } from "../_styles/pocStyles";
+import { styles } from "../styles/pocStyles";
 
 type ActionButtonProps = {
   label: string;

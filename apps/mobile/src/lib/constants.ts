@@ -1,5 +1,12 @@
-export const HEART_RATE_IDENTIFIER = "HKQuantityTypeIdentifierHeartRate";
-export const SLEEP_IDENTIFIER = "HKCategoryTypeIdentifierSleepAnalysis";
+import type {
+  CategoryTypeIdentifier,
+  QuantityTypeIdentifier,
+} from "@kingstinct/react-native-healthkit";
+
+export const HEART_RATE_IDENTIFIER: QuantityTypeIdentifier =
+  "HKQuantityTypeIdentifierHeartRate";
+export const SLEEP_IDENTIFIER: CategoryTypeIdentifier =
+  "HKCategoryTypeIdentifierSleepAnalysis";
 
 export const LOG_RETENTION_DAYS = 14;
 export const LOG_MAX_BYTES_PER_FILE = 5 * 1024 * 1024;
