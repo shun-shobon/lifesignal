@@ -32,11 +32,6 @@ export default function App() {
     error,
     loading,
     updatedAt,
-    pruneDays,
-    setPruneDays,
-    pruneStatus,
-    pruneBusy,
-    handlePrune,
   } = useDashboardData();
 
   const heartRateStats = useMemo(() => {
@@ -372,40 +367,6 @@ export default function App() {
           </div>
         </section>
 
-        <section className="rounded-3xl border border-black/5 bg-white/80 p-6 shadow-[0_24px_60px_rgba(15,15,15,0.12)] backdrop-blur">
-          <div className="flex flex-col gap-2">
-            <h2 className="font-display text-2xl text-slate-900">データ管理</h2>
-            <p className="text-sm text-slate-500">指定した日数より古いデータを削除します。</p>
-          </div>
-          <div className="mt-4 flex flex-wrap items-center gap-4">
-            <label className="text-xs font-mono uppercase tracking-[0.2em] text-slate-400" htmlFor="pruneDays">
-              削除対象（日数）
-            </label>
-            <input
-              id="pruneDays"
-              className="w-32 rounded-full border border-black/10 bg-white px-4 py-2 text-sm font-mono text-slate-700 shadow-sm"
-              type="number"
-              min={1}
-              max={36500}
-              value={pruneDays}
-              onChange={(event) => {
-                const next = Number(event.target.value);
-                setPruneDays(Number.isFinite(next) ? next : 1);
-              }}
-            />
-            <button
-              className="rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow-[0_24px_60px_rgba(15,15,15,0.12)] transition hover:bg-slate-800 disabled:opacity-50"
-              type="button"
-              onClick={handlePrune}
-              disabled={pruneBusy}
-            >
-              {pruneBusy ? "削除中..." : "古いデータを削除"}
-            </button>
-          </div>
-          {pruneStatus ? (
-            <p className="mt-3 text-sm text-slate-500">{pruneStatus}</p>
-          ) : null}
-        </section>
       </div>
     </div>
   );

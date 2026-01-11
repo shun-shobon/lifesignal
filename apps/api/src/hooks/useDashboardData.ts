@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import type {
   HeartRateSeriesResponse,
-  PruneResponse,
   SleepTodayResponse,
   SleepWeekResponse,
 } from "@lifesignal/schema";
-import { PruneResponseSchema } from "@lifesignal/schema";
 
 import { getTimeZone } from "../utils/format";
 
@@ -28,10 +26,6 @@ export const useDashboardData = () => {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
-  const [pruneDays, setPruneDays] = useState(30);
-  const [pruneStatus, setPruneStatus] = useState<string | null>(null);
-  const [pruneBusy, setPruneBusy] = useState(false);
-
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
@@ -71,36 +65,6 @@ export const useDashboardData = () => {
     void fetchData();
   }, [fetchData]);
 
-  const handlePrune = useCallback(async () => {
-    setPruneStatus(null);
-    setPruneBusy(true);
-    try {
-      const response = await fetch("/api/admin/prune", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ older_than_days: pruneDays }),
-      });
-      if (!response.ok) {
-        throw new Error(`${response.status} ${response.statusText}`);
-      }
-      const data = PruneResponseSchema.parse(
-        (await response.json()) as PruneResponse
-      );
-      setPruneStatus(
-        `削除完了: 心拍 ${data.deleted.heart_rate} / 睡眠 ${data.deleted.sleep}`
-      );
-      await fetchData();
-    } catch (pruneError) {
-      setPruneStatus(
-        pruneError instanceof Error
-          ? `削除失敗: ${pruneError.message}`
-          : "削除に失敗しました"
-      );
-    } finally {
-      setPruneBusy(false);
-    }
-  }, [fetchData, pruneDays]);
-
   return {
     heartRate,
     sleepToday,
@@ -108,11 +72,6 @@ export const useDashboardData = () => {
     error,
     loading,
     updatedAt,
-    pruneDays,
-    setPruneDays,
-    pruneStatus,
-    pruneBusy,
-    handlePrune,
     refresh: fetchData,
   };
 };
