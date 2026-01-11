@@ -79,7 +79,7 @@ type SleepChartDatum = {
   dateKey: string;
   label: string;
   total: number;
-  intervals: { start: number; end: number }[];
+  intervals: { start: number; end: number; stage: string }[];
 };
 
 const SleepBarShape = (props: {
@@ -97,12 +97,15 @@ const SleepBarShape = (props: {
 
   const trackHeight = Math.min(height, 28);
   const trackY = y + (height - trackHeight) / 2;
-  const radius = trackHeight / 2;
+  const radius = 0;
 
   if (!payload) {
     return null;
   }
 
+  const stageColors = Object.fromEntries(
+    sleepStageMeta.map((item) => [item.key, item.color])
+  );
   const intervals = payload.intervals ?? [];
   return (
     <g>
@@ -129,6 +132,7 @@ const SleepBarShape = (props: {
         intervals.map((interval, index) => {
           const left = x + (interval.start / 24) * width;
           const span = Math.max(2, ((interval.end - interval.start) / 24) * width);
+          const color = stageColors[interval.stage] ?? "#d4d4d8";
           return (
             <rect
               key={`${payload.dateKey}-${index}`}
@@ -136,8 +140,8 @@ const SleepBarShape = (props: {
               y={trackY + 2}
               width={span}
               height={trackHeight - 4}
-              rx={(trackHeight - 4) / 2}
-              fill="url(#sleepGradient)"
+              rx={0}
+              fill={color}
             />
           );
         })
@@ -163,6 +167,16 @@ const HeartRateTooltip = (props: {
     </div>
   );
 };
+
+const sleepStageMeta = [
+  { key: "asleepDeep", label: "Deep", color: "#0e9488" },
+  { key: "asleepCore", label: "Core", color: "#1aa59a" },
+  { key: "asleepREM", label: "REM", color: "#4c7dff" },
+  { key: "asleepUnspecified", label: "Unspec", color: "#9aa4b2" },
+  { key: "inBed", label: "In Bed", color: "#b8b1a4" },
+  { key: "awake", label: "Awake", color: "#f4b183" },
+  { key: "unknown", label: "Unknown", color: "#d4d4d8" },
+] as const;
 
 export default function App() {
   const [heartRate, setHeartRate] = useState<HeartRateSeriesResponse | null>(
@@ -284,6 +298,30 @@ export default function App() {
     return { total, label, startLabel, endLabel };
   }, [sleepToday]);
 
+  const sleepStage = useMemo(() => {
+    const stages = sleepToday?.stage_minutes;
+    if (!stages) {
+      return null;
+    }
+    const total = Object.values(stages).reduce((sum, value) => sum + value, 0);
+    const items = sleepStageMeta.map((meta) => ({
+      ...meta,
+      minutes: stages[meta.key as keyof typeof stages] ?? 0,
+    }));
+    return { total, items };
+  }, [sleepToday]);
+
+  const sleepStageChart = useMemo(() => {
+    if (!sleepStage) {
+      return [];
+    }
+    const data: Record<string, number | string> = { name: "today" };
+    sleepStage.items.forEach((item) => {
+      data[item.key] = item.minutes;
+    });
+    return [data];
+  }, [sleepStage]);
+
   const sleepWeekChartData = useMemo<SleepChartDatum[]>(() => {
     if (!sleepWeek) {
       return [];
@@ -296,10 +334,12 @@ export default function App() {
         .map((interval) => {
           const start =
             (new Date(interval.start_at).getTime() - rangeStart) / 3600000;
-          const end = (new Date(interval.end_at).getTime() - rangeStart) / 3600000;
+          const end =
+            (new Date(interval.end_at).getTime() - rangeStart) / 3600000;
           return {
             start: Math.max(0, start),
             end: Math.min(rangeHours, end),
+            stage: interval.stage,
           };
         })
         .filter((interval) => interval.end > interval.start);
@@ -460,6 +500,50 @@ export default function App() {
                   睡眠データがまだありません
                 </div>
               )}
+              {sleepStage ? (
+                <div className="rounded-2xl border border-black/5 bg-white px-4 py-4">
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm font-semibold text-slate-800">睡眠ステージ</p>
+                    <p className="font-mono text-xs text-slate-400">
+                      合計 {formatDuration(sleepStage.total)}
+                    </p>
+                  </div>
+                  <div className="mt-3 h-16">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={sleepStageChart} layout="vertical">
+                        <XAxis type="number" hide />
+                        <YAxis type="category" dataKey="name" hide />
+                        {sleepStage.items.map((item) => (
+                          <Bar
+                            key={item.key}
+                            dataKey={item.key}
+                            stackId="sleep"
+                            fill={item.color}
+                            isAnimationActive={false}
+                            radius={[8, 8, 8, 8]}
+                          />
+                        ))}
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <div className="mt-4 grid grid-cols-2 gap-3 text-xs text-slate-600">
+                    {sleepStage.items.map((item) => (
+                      <div key={item.key} className="flex items-center gap-2">
+                        <span
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{ backgroundColor: item.color }}
+                        />
+                        <span className="font-mono uppercase tracking-[0.1em] text-slate-400">
+                          {item.label}
+                        </span>
+                        <span className="ml-auto text-slate-700">
+                          {item.minutes}m
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
               <div className="rounded-2xl border border-black/5 bg-gradient-to-r from-slate-50 to-emerald-50 px-4 py-3 text-xs text-slate-500">
                 睡眠区間は同一日の 18:00〜18:00 を一日として表示しています。
               </div>
@@ -472,6 +556,19 @@ export default function App() {
             <h2 className="font-display text-2xl text-slate-900">直近1週間の睡眠区間</h2>
             <p className="text-sm text-slate-500">18:00から翌18:00の区間を横軸24時間で表示</p>
           </div>
+          <div className="mt-4 flex flex-wrap gap-3 text-xs text-slate-600">
+            {sleepStageMeta.map((item) => (
+              <div key={item.key} className="flex items-center gap-2">
+                <span
+                  className="h-2.5 w-2.5 rounded-full"
+                  style={{ backgroundColor: item.color }}
+                />
+                <span className="font-mono uppercase tracking-[0.12em] text-slate-400">
+                  {item.label}
+                </span>
+              </div>
+            ))}
+          </div>
           <div className="mt-6 h-[360px] rounded-2xl bg-gradient-to-br from-emerald-50 via-white to-sky-50 p-4">
             {sleepWeekChartData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
@@ -481,12 +578,6 @@ export default function App() {
                   margin={{ left: 8, right: 16, top: 8, bottom: 8 }}
                   barCategoryGap={16}
                 >
-                  <defs>
-                    <linearGradient id="sleepGradient" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#0e9488" />
-                      <stop offset="100%" stopColor="#4c7dff" />
-                    </linearGradient>
-                  </defs>
                   <XAxis
                     type="number"
                     domain={[0, 24]}

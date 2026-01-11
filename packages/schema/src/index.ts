@@ -72,6 +72,7 @@ export const HeartRateSeriesResponseSchema = z.object({
 export const SleepIntervalSchema = z.object({
   start_at: z.string().datetime(),
   end_at: z.string().datetime(),
+  stage: SleepStageSchema,
 });
 
 export const SleepDaySchema = z.object({
@@ -92,6 +93,15 @@ export const SleepTodayResponseSchema = z.object({
   total_minutes: z.number().int().nonnegative(),
   sleep_start: z.string().datetime().nullable(),
   sleep_end: z.string().datetime().nullable(),
+  stage_minutes: z.object({
+    inBed: z.number().int().nonnegative(),
+    awake: z.number().int().nonnegative(),
+    asleepCore: z.number().int().nonnegative(),
+    asleepDeep: z.number().int().nonnegative(),
+    asleepREM: z.number().int().nonnegative(),
+    asleepUnspecified: z.number().int().nonnegative(),
+    unknown: z.number().int().nonnegative(),
+  }),
 });
 
 export const PruneRequestSchema = z.object({

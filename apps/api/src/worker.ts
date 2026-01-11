@@ -24,6 +24,10 @@ type Interval = {
   end: Date;
 };
 
+type StageInterval = Interval & {
+  stage: string;
+};
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SLEEP_DAY_START_HOUR = 18;
 const DEFAULT_TIME_ZONE = "Asia/Tokyo";
@@ -139,6 +143,13 @@ const parseIsoDate = (value: string | undefined) => {
 };
 
 const isAsleepStage = (stage: string) => stage.startsWith("asleep");
+const isStageKey = (stage: string) =>
+  stage === "inBed" ||
+  stage === "awake" ||
+  stage === "asleepCore" ||
+  stage === "asleepDeep" ||
+  stage === "asleepREM" ||
+  stage === "asleepUnspecified";
 
 const clipInterval = (
   start: Date,
@@ -166,6 +177,31 @@ const mergeIntervals = (intervals: Interval[]) => {
     const current = sorted[i];
     const last = merged[merged.length - 1];
     if (current.start.getTime() <= last.end.getTime()) {
+      last.end = new Date(
+        Math.max(last.end.getTime(), current.end.getTime())
+      );
+    } else {
+      merged.push({ ...current });
+    }
+  }
+  return merged;
+};
+
+const mergeStageIntervals = (intervals: StageInterval[]) => {
+  if (intervals.length === 0) {
+    return [];
+  }
+  const sorted = [...intervals].sort(
+    (a, b) => a.start.getTime() - b.start.getTime()
+  );
+  const merged: StageInterval[] = [sorted[0]];
+  for (let i = 1; i < sorted.length; i += 1) {
+    const current = sorted[i];
+    const last = merged[merged.length - 1];
+    if (
+      current.stage === last.stage &&
+      current.start.getTime() <= last.end.getTime()
+    ) {
       last.end = new Date(
         Math.max(last.end.getTime(), current.end.getTime())
       );
@@ -417,6 +453,36 @@ api.get("/dashboard/sleep/today", async (c) => {
 
   const sleepStart = merged[0]?.start ?? null;
   const sleepEnd = merged[merged.length - 1]?.end ?? null;
+  const stageMinutes = {
+    inBed: 0,
+    awake: 0,
+    asleepCore: 0,
+    asleepDeep: 0,
+    asleepREM: 0,
+    asleepUnspecified: 0,
+    unknown: 0,
+  };
+
+  rows.forEach((row) => {
+    const clipped = clipInterval(
+      new Date(row.startAt),
+      new Date(row.endAt),
+      dayStart,
+      dayEnd
+    );
+    if (!clipped) {
+      return;
+    }
+    const minutes = Math.max(
+      0,
+      Math.round((clipped.end.getTime() - clipped.start.getTime()) / 60000)
+    );
+    if (minutes <= 0) {
+      return;
+    }
+    const key = isStageKey(row.stage) ? row.stage : "unknown";
+    stageMinutes[key] += minutes;
+  });
 
   const response = {
     date_key: dateKey,
@@ -425,6 +491,7 @@ api.get("/dashboard/sleep/today", async (c) => {
     total_minutes: totalMinutes,
     sleep_start: sleepStart ? sleepStart.toISOString() : null,
     sleep_end: sleepEnd ? sleepEnd.toISOString() : null,
+    stage_minutes: stageMinutes,
   };
 
   SleepTodayResponseSchema.parse(response);
@@ -457,14 +524,11 @@ api.get("/dashboard/sleep/week", async (c) => {
       date_key: formatDateKey(new Date(rangeEnd.getTime() - 1), timeZone),
       range_start: rangeStart,
       range_end: rangeEnd,
-      intervals: [] as Interval[],
+      intervals: [] as StageInterval[],
     };
   });
 
   rows.forEach((row) => {
-    if (!isAsleepStage(row.stage)) {
-      return;
-    }
     const sampleStart = new Date(row.startAt);
     const sampleEnd = new Date(row.endAt);
     days.forEach((day) => {
@@ -475,16 +539,18 @@ api.get("/dashboard/sleep/week", async (c) => {
         day.range_end
       );
       if (clipped) {
-        day.intervals.push(clipped);
+        const stage = isStageKey(row.stage) ? row.stage : "unknown";
+        day.intervals.push({ ...clipped, stage });
       }
     });
   });
 
   const response = {
     days: days.map((day) => {
-      const merged = mergeIntervals(day.intervals).map((interval) => ({
+      const merged = mergeStageIntervals(day.intervals).map((interval) => ({
         start_at: interval.start.toISOString(),
         end_at: interval.end.toISOString(),
+        stage: isStageKey(interval.stage) ? interval.stage : "unknown",
       }));
       return {
         date_key: day.date_key,
