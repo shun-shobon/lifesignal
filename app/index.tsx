@@ -1,15 +1,152 @@
-import { Text, View } from "react-native";
+import React from "react";
+import { ScrollView, Text, View } from "react-native";
+
+import { ActionButton } from "./_components/ActionButton";
+import { useHealthkitPoc } from "./_hooks/useHealthkitPoc";
+import { styles } from "./_styles/pocStyles";
+
+type StatusRowProps = {
+  label: string;
+  value: string;
+};
 
 export default function Index() {
+  const {
+    isIOS,
+    authStatus,
+    bgDelivery,
+    subscriptions,
+    lastEvent,
+    lastEventCount,
+    lastSync,
+    logPath,
+    logCount,
+    statusMessage,
+    handleRequestAuthorization,
+    toggleBackgroundDelivery,
+    startSubscriptions,
+    stopSubscriptions,
+    handleManualSync,
+    handleManualSyncHeartRate,
+    handleManualSyncSleep,
+    handleClearLogs,
+  } = useHealthkitPoc();
+
+  const formatDate = (value: Date | null) =>
+    value ? value.toLocaleString() : "-";
+
   return (
-    <View
-      style={{
-        flex: 1,
-        justifyContent: "center",
-        alignItems: "center",
-      }}
-    >
-      <Text>Edit app/index.tsx to edit this screen.</Text>
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.title}>HealthKit PoC Console</Text>
+      {!isIOS ? (
+        <Text style={styles.warning}>
+          iOS実機でのみ動作します（Expo Go不可）。
+        </Text>
+      ) : null}
+      {statusMessage ? (
+        <Text style={styles.statusMessage}>{statusMessage}</Text>
+      ) : null}
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>ステータス</Text>
+        <StatusRow label="権限" value={authStatus} />
+        <StatusRow
+          label="最終イベント（心拍）"
+          value={formatDate(lastEvent.heartRate)}
+        />
+        <StatusRow
+          label="最終イベント（睡眠）"
+          value={formatDate(lastEvent.sleep)}
+        />
+        <StatusRow
+          label="最終同期（心拍）"
+          value={formatDate(lastSync.heartRate)}
+        />
+        <StatusRow
+          label="最終同期（睡眠）"
+          value={formatDate(lastSync.sleep)}
+        />
+        <StatusRow
+          label="直近イベント件数"
+          value={`心拍 ${lastEventCount.heartRate} / 睡眠 ${lastEventCount.sleep}`}
+        />
+        <StatusRow label="ログ保存先" value={logPath} />
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>権限</Text>
+        <ActionButton
+          label="HealthKit 権限リクエスト"
+          onPress={handleRequestAuthorization}
+        />
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Background Delivery</Text>
+        <ActionButton
+          label="心拍: 有効化"
+          onPress={() => toggleBackgroundDelivery("heartRate", true)}
+          disabled={bgDelivery.heartRate}
+        />
+        <ActionButton
+          label="心拍: 無効化"
+          onPress={() => toggleBackgroundDelivery("heartRate", false)}
+          disabled={!bgDelivery.heartRate}
+          variant="secondary"
+        />
+        <ActionButton
+          label="睡眠: 有効化"
+          onPress={() => toggleBackgroundDelivery("sleep", true)}
+          disabled={bgDelivery.sleep}
+        />
+        <ActionButton
+          label="睡眠: 無効化"
+          onPress={() => toggleBackgroundDelivery("sleep", false)}
+          disabled={!bgDelivery.sleep}
+          variant="secondary"
+        />
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Subscribe</Text>
+        <ActionButton
+          label="Subscribe開始"
+          onPress={startSubscriptions}
+          disabled={subscriptions.heartRate || subscriptions.sleep}
+        />
+        <ActionButton
+          label="Subscribe停止"
+          onPress={stopSubscriptions}
+          disabled={!subscriptions.heartRate && !subscriptions.sleep}
+          variant="secondary"
+        />
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>手動同期</Text>
+        <ActionButton label="心拍を手動同期" onPress={handleManualSyncHeartRate} />
+        <ActionButton label="睡眠を手動同期" onPress={handleManualSyncSleep} />
+        <ActionButton label="両方同期" onPress={handleManualSync} />
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>ログ</Text>
+        <StatusRow label="当日ログ件数" value={`${logCount}`} />
+        <ActionButton
+          label="ログをクリア"
+          onPress={handleClearLogs}
+          variant="secondary"
+        />
+      </View>
+    </ScrollView>
+  );
+}
+
+function StatusRow({ label, value }: StatusRowProps) {
+  return (
+    <View style={styles.row}>
+      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.value}>{value}</Text>
     </View>
   );
 }
