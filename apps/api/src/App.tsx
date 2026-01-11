@@ -24,6 +24,13 @@ import {
   formatTimeTick,
 } from "./utils/format";
 
+const getNextDateKey = (dateKey: string) => {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + 1))
+    .toISOString()
+    .slice(0, 10);
+};
+
 export default function App() {
   const {
     heartRate,
@@ -104,6 +111,8 @@ export default function App() {
       const rangeStart = new Date(day.range_start).getTime();
       const rangeEnd = new Date(day.range_end).getTime();
       const rangeHours = Math.max(1, (rangeEnd - rangeStart) / 3600000);
+      const startLabel = formatDateLabel(day.date_key);
+      const endLabel = formatDateLabel(getNextDateKey(day.date_key));
       const intervals = day.intervals
         .map((interval) => {
           const start =
@@ -119,7 +128,8 @@ export default function App() {
         .filter((interval) => interval.end > interval.start);
       return {
         dateKey: day.date_key,
-        label: formatDateLabel(day.date_key),
+        label: startLabel,
+        endLabel,
         total: rangeHours,
         intervals,
       };
@@ -349,6 +359,7 @@ export default function App() {
                     tickLine={false}
                   />
                   <YAxis
+                    yAxisId="left"
                     type="category"
                     dataKey="label"
                     tick={{ fill: "#6b6b6b", fontSize: 12 }}
@@ -356,7 +367,22 @@ export default function App() {
                     axisLine={false}
                     tickLine={false}
                   />
-                  <Bar dataKey="total" barSize={30} shape={<SleepBarShape />} />
+                  <YAxis
+                    yAxisId="right"
+                    type="category"
+                    dataKey="endLabel"
+                    orientation="right"
+                    tick={{ fill: "#6b6b6b", fontSize: 12 }}
+                    width={56}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Bar
+                    dataKey="total"
+                    barSize={30}
+                    shape={<SleepBarShape />}
+                    yAxisId="left"
+                  />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
