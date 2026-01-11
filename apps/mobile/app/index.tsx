@@ -29,6 +29,7 @@ export default function Index() {
     handleManualSync,
     handleManualSyncHeartRate,
     handleManualSyncSleep,
+    handleResetAnchors,
     handleClearLogs,
   } = useHealthkitPoc();
 
@@ -127,6 +128,15 @@ export default function Index() {
         <ActionButton label="心拍を手動同期" onPress={handleManualSyncHeartRate} />
         <ActionButton label="睡眠を手動同期" onPress={handleManualSyncSleep} />
         <ActionButton label="両方同期" onPress={handleManualSync} />
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>アンカー</Text>
+        <ActionButton
+          label="アンカーをリセット"
+          onPress={handleResetAnchors}
+          variant="secondary"
+        />
       </View>
 
       <View style={styles.section}>

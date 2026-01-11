@@ -1,22 +1,33 @@
 {
   "name": "healthkit-api",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "wrangler dev"
+    "dev": "wrangler dev",
+    "build": "vite build",
+    "preview": "wrangler dev --local",
+    "typecheck": "tsc --noEmit"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "packageManager": "pnpm@10.26.0",
   "dependencies": {
-    "hono": "^4.11.3"
+    "@health/schema": "workspace:*",
+    "drizzle-orm": "^0.38.3",
+    "hono": "^4.11.3",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "recharts": "^2.12.7"
   },
   "devDependencies": {
-    "@tsconfig/node-lts": "^24.0.0",
-    "@tsconfig/strictest": "^2.0.8",
-    "typescript": "^5.9.3",
+    "@cloudflare/workers-types": "^4.20240529.0",
+    "@tailwindcss/vite": "^4.1.18",
+    "@types/react": "~19.1.0",
+    "@types/react-dom": "~19.1.0",
+    "@vitejs/plugin-react": "^4.3.0",
+    "dotenv": "^16.4.5",
+    "drizzle-kit": "^0.31.5",
+    "tailwindcss": "^4.1.0",
+    "typescript": "~5.9.2",
+    "vite": "^5.4.0",
     "wrangler": "^4.58.0"
   }
 }

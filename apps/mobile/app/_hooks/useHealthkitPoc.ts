@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
+  CategoryValueSleepAnalysis,
   disableBackgroundDelivery,
   enableBackgroundDelivery,
   queryQuantitySamples,
@@ -11,6 +12,16 @@ import {
   subscribeToQuantitySamples,
   UpdateFrequency,
 } from "@kingstinct/react-native-healthkit";
+import {
+  HeartRateUploadSchema,
+  SleepUploadSchema,
+  type DeviceInfo,
+  type HeartRateSample,
+  type HeartRateUpload,
+  type SleepSample,
+  type SleepStage,
+  type SleepUpload,
+} from "@health/schema";
 import * as Battery from "expo-battery";
 import Constants from "expo-constants";
 import * as Device from "expo-device";
@@ -59,6 +70,14 @@ type SampleLike = {
   };
 };
 
+type HeartRateSampleLike = SampleLike & {
+  readonly quantity?: number;
+};
+
+type SleepSampleLike = SampleLike & {
+  readonly value?: number;
+};
+
 type UseHealthkitPocResult = {
   isIOS: boolean;
   authStatus: AuthStatus;
@@ -77,6 +96,7 @@ type UseHealthkitPocResult = {
   handleManualSync: () => Promise<void>;
   handleManualSyncHeartRate: () => Promise<void>;
   handleManualSyncSleep: () => Promise<void>;
+  handleResetAnchors: () => Promise<void>;
   handleClearLogs: () => Promise<void>;
 };
 
@@ -179,6 +199,78 @@ const mapNetwork = (state: Network.NetworkState) => {
   }
 };
 
+const buildDeviceInfo = (): DeviceInfo => {
+  const osVersion = `${Device.osName ?? "iOS"} ${Device.osVersion ?? ""}`.trim();
+  let timeZone = "UTC";
+  try {
+    timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  } catch {
+    timeZone = "UTC";
+  }
+  return {
+    model: Device.modelName ?? Device.modelId ?? "unknown",
+    os_version: osVersion,
+    app_version: Constants.expoConfig?.version ?? "unknown",
+    tz: timeZone,
+  };
+};
+
+const mapSleepStage = (value?: number): SleepStage => {
+  switch (value) {
+    case CategoryValueSleepAnalysis.inBed:
+      return "inBed";
+    case CategoryValueSleepAnalysis.asleepUnspecified:
+      return "asleepUnspecified";
+    case CategoryValueSleepAnalysis.awake:
+      return "awake";
+    case CategoryValueSleepAnalysis.asleepCore:
+      return "asleepCore";
+    case CategoryValueSleepAnalysis.asleepDeep:
+      return "asleepDeep";
+    case CategoryValueSleepAnalysis.asleepREM:
+      return "asleepREM";
+    default:
+      return "unknown";
+  }
+};
+
+const toHeartRateSample = (
+  sample: HeartRateSampleLike,
+  deviceInfo: DeviceInfo
+): HeartRateSample | null => {
+  if (!sample.uuid) {
+    return null;
+  }
+  if (typeof sample.quantity !== "number") {
+    return null;
+  }
+  return {
+    sample_id: sample.uuid,
+    start_at: sample.startDate.toISOString(),
+    end_at: sample.endDate.toISOString(),
+    bpm: sample.quantity,
+    source_id: sample.sourceRevision?.source?.bundleIdentifier,
+    device: deviceInfo,
+  };
+};
+
+const toSleepSample = (
+  sample: SleepSampleLike,
+  deviceInfo: DeviceInfo
+): SleepSample | null => {
+  if (!sample.uuid) {
+    return null;
+  }
+  return {
+    sample_id: sample.uuid,
+    start_at: sample.startDate.toISOString(),
+    end_at: sample.endDate.toISOString(),
+    stage: mapSleepStage(sample.value),
+    source_id: sample.sourceRevision?.source?.bundleIdentifier,
+    device: deviceInfo,
+  };
+};
+
 const buildSampleSources = (samples: readonly SampleLike[]) => {
   const sources: Record<string, number> = {};
   samples.forEach((sample) => {
@@ -262,13 +354,7 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
   const heartRateSubRef = useRef<SubscriptionHandle | null>(null);
   const sleepSubRef = useRef<SubscriptionHandle | null>(null);
 
-  const appVersion = Constants.expoConfig?.version || "unknown";
-  const deviceModel = Device.modelName || Device.modelId || "unknown";
-  const osVersion = Device.osVersion || "unknown";
-  const timeZone = useMemo(
-    () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
-    []
-  );
+  const deviceInfo = useMemo(() => buildDeviceInfo(), []);
 
   const writeLogLine = useCallback(
     async (payload: LogEvent) => {
@@ -318,12 +404,12 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
       battery_level: batteryLevel,
       battery_state: mapBatteryState(batteryState),
       network: networkState ? mapNetwork(networkState) : "unknown",
-      device_model: deviceModel,
-      os_version: osVersion,
-      app_version: appVersion,
-      tz: timeZone,
+      device_model: deviceInfo.model ?? "unknown",
+      os_version: deviceInfo.os_version ?? "unknown",
+      app_version: deviceInfo.app_version ?? "unknown",
+      tz: deviceInfo.tz ?? "UTC",
     };
-  }, [appVersion, deviceModel, osVersion, timeZone]);
+  }, [deviceInfo]);
 
   const appendLog = useCallback(
     async (event: LogEvent) => {
@@ -515,14 +601,14 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
     async (
       sampleType: SampleType,
       batchId: string,
-      payload: Record<string, unknown>,
+      payload: HeartRateUpload | SleepUpload,
       count: number
     ) => {
       const requestId = createRequestId();
       const endpoint =
         sampleType === "heartRate"
-          ? "/v1/health/heart-rate"
-          : "/v1/health/sleep";
+          ? "/api/health/heart-rate"
+          : "/api/health/sleep";
       const body = JSON.stringify(payload);
       const headers: Record<string, string> = {
         "Content-Type": "application/json",
@@ -613,33 +699,70 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
       deletedSamples: readonly { uuid: string }[],
       trigger: "observer" | "manual"
     ) => {
-      if (samples.length === 0 && deletedSamples.length === 0) {
-        await uploadBatch(
-          sampleType,
-          batchId,
-          { samples: [], deleted_samples: [], trigger },
-          0
-        );
-        return;
-      }
-      const chunks = chunkArray(samples, UPLOAD_BATCH_SIZE);
-      for (let i = 0; i < chunks.length; i += 1) {
-        const chunkBatchId = `${batchId}_chunk_${i + 1}`;
-        await uploadBatch(
-          sampleType,
-          chunkBatchId,
-          {
+      const mappedDeleted = deletedSamples
+        .map((sample) =>
+          sample.uuid ? { sample_id: sample.uuid } : null
+        )
+        .filter((sample): sample is { sample_id: string } => sample !== null);
+
+      if (sampleType === "heartRate") {
+        const mappedSamples = (samples as readonly HeartRateSampleLike[])
+          .map((sample) => toHeartRateSample(sample, deviceInfo))
+          .filter((sample): sample is HeartRateSample => sample !== null);
+
+        if (mappedSamples.length === 0 && mappedDeleted.length === 0) {
+          const emptyPayload = HeartRateUploadSchema.parse({
+            samples: [],
+            deleted_samples: [],
+            trigger,
+          });
+          await uploadBatch(sampleType, batchId, emptyPayload, 0);
+          return;
+        }
+
+        const chunks = chunkArray(mappedSamples, UPLOAD_BATCH_SIZE);
+        for (let i = 0; i < chunks.length; i += 1) {
+          const chunkBatchId = `${batchId}_chunk_${i + 1}`;
+          const payload = HeartRateUploadSchema.parse({
             samples: chunks[i],
-            deleted_samples: i === 0 ? deletedSamples : [],
+            deleted_samples: i === 0 ? mappedDeleted : [],
             trigger,
             chunk_index: i + 1,
             chunk_total: chunks.length,
-          },
-          chunks[i].length
-        );
+          });
+          await uploadBatch(sampleType, chunkBatchId, payload, chunks[i].length);
+        }
+        return;
+      }
+
+      const mappedSamples = (samples as readonly SleepSampleLike[])
+        .map((sample) => toSleepSample(sample, deviceInfo))
+        .filter((sample): sample is SleepSample => sample !== null);
+
+      if (mappedSamples.length === 0 && mappedDeleted.length === 0) {
+        const emptyPayload = SleepUploadSchema.parse({
+          samples: [],
+          deleted_samples: [],
+          trigger,
+        });
+        await uploadBatch(sampleType, batchId, emptyPayload, 0);
+        return;
+      }
+
+      const chunks = chunkArray(mappedSamples, UPLOAD_BATCH_SIZE);
+      for (let i = 0; i < chunks.length; i += 1) {
+        const chunkBatchId = `${batchId}_chunk_${i + 1}`;
+        const payload = SleepUploadSchema.parse({
+          samples: chunks[i],
+          deleted_samples: i === 0 ? mappedDeleted : [],
+          trigger,
+          chunk_index: i + 1,
+          chunk_total: chunks.length,
+        });
+        await uploadBatch(sampleType, chunkBatchId, payload, chunks[i].length);
       }
     },
-    [uploadBatch]
+    [deviceInfo, uploadBatch]
   );
 
   const syncHeartRate = useCallback(
@@ -862,6 +985,13 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
       });
       try {
         const now = new Date();
+        const overlapMs = SLEEP_OVERLAP_HOURS * 60 * 60 * 1000;
+        const fallbackStart = new Date(
+          now.getTime() - DEFAULT_SLEEP_LOOKBACK_DAYS * 24 * 60 * 60 * 1000
+        );
+        const startDate = new Date(
+          Math.max(fallbackStart.getTime() - overlapMs, 0)
+        );
         const anchor = await AsyncStorage.getItem(STORAGE_KEYS.sleepAnchor);
         anchorHash = anchor ? hashString(anchor) : null;
         let anchorError: string | null = null;
@@ -877,6 +1007,12 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
               queryCategorySamplesWithAnchor(SLEEP_IDENTIFIER, {
                 anchor: pageAnchor,
                 limit: SLEEP_PAGE_LIMIT,
+                filter: {
+                  date: {
+                    startDate,
+                    endDate: now,
+                  },
+                },
               }),
               HEALTHKIT_QUERY_TIMEOUT_MS,
               `sleep_anchor_${pageCount + 1}`
@@ -907,13 +1043,6 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
         let usedFallback = false;
         let queryMode: "anchor" | "fallback" = "anchor";
         if (trigger === "manual" && samples.length === 0) {
-          const overlapMs = SLEEP_OVERLAP_HOURS * 60 * 60 * 1000;
-          const fallbackStart = new Date(
-            now.getTime() - DEFAULT_SLEEP_LOOKBACK_DAYS * 24 * 60 * 60 * 1000
-          );
-          const startDate = new Date(
-            Math.max(fallbackStart.getTime() - overlapMs, 0)
-          );
           try {
             const fallbackSamples = await withTimeout(
               queryCategorySamples(SLEEP_IDENTIFIER, {
@@ -1166,6 +1295,26 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
     await syncSleep("manual");
   }, [logManualSync, syncSleep]);
 
+  const handleResetAnchors = useCallback(async () => {
+    if (!isIOS) {
+      updateStatus("iOS実機のみ対応しています。");
+      return;
+    }
+    await AsyncStorage.multiRemove([
+      STORAGE_KEYS.heartRateAnchor,
+      STORAGE_KEYS.sleepAnchor,
+      STORAGE_KEYS.heartRateBaseline,
+      STORAGE_KEYS.heartRateLastSync,
+      STORAGE_KEYS.sleepLastSync,
+    ]);
+    setLastSync({ heartRate: null, sleep: null });
+    await appendLog({
+      event: "hk_anchor_reset",
+      targets: ["heartRate", "sleep"],
+    });
+    updateStatus("アンカーをリセットしました");
+  }, [appendLog, updateStatus]);
+
   const handleClearLogs = useCallback(async () => {
     if (!LOG_DIR) {
       return;
@@ -1195,6 +1344,7 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
     handleManualSync,
     handleManualSyncHeartRate,
     handleManualSyncSleep,
+    handleResetAnchors,
     handleClearLogs,
   };
 }
