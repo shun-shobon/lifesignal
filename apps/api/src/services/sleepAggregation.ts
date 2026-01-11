@@ -30,7 +30,7 @@ export const buildSleepTodayResponse = (
   dayEnd: Date,
   timeZone: string
 ) => {
-  const dateKey = formatDateKey(new Date(dayEnd.getTime() - 1), timeZone);
+  const dateKey = formatDateKey(dayStart, timeZone);
 
   const intervals = rows
     .filter((row) => isAsleepStage(row.stage))
@@ -100,7 +100,7 @@ export const buildSleepWeekResponse = (
     const rangeStart = addDays(weekStart, index);
     const rangeEnd = addDays(rangeStart, 1);
     return {
-      date_key: formatDateKey(new Date(rangeEnd.getTime() - 1), timeZone),
+      date_key: formatDateKey(rangeStart, timeZone),
       range_start: rangeStart,
       range_end: rangeEnd,
       intervals: [] as StageInterval[],

@@ -146,13 +146,6 @@ export default function App() {
               <p className="font-mono text-xs uppercase tracking-[0.3em] text-slate-500">
                 HealthKit Pulse Deck
               </p>
-              <h1 className="mt-2 font-display text-4xl text-slate-900 lg:text-5xl">
-                心拍と睡眠の“今”を静かに可視化する
-              </h1>
-              <p className="mt-3 max-w-2xl text-sm text-slate-600">
-                24時間の心拍数と、18:00区切りの睡眠区間をまとめたダッシュボード。
-                直近の変化を滑らかに追いかけます。
-              </p>
             </div>
             <div className="flex items-center gap-4">
               <span
@@ -193,7 +186,6 @@ export default function App() {
                 <h2 className="font-display text-2xl text-slate-900">
                   24時間の心拍数
                 </h2>
-                <p className="text-sm text-slate-500">生データを滑らかに描画</p>
               </div>
               {heartRateStats ? (
                 <div className="flex flex-wrap gap-4">
@@ -260,7 +252,6 @@ export default function App() {
             <div className="flex flex-col gap-4">
               <div>
                 <h2 className="font-display text-2xl text-slate-900">今日の睡眠</h2>
-                <p className="text-sm text-slate-500">18:00区切りの合計</p>
               </div>
               {sleepSummary ? (
                 <div className="rounded-3xl border border-black/5 bg-white px-6 py-6">
@@ -323,9 +314,6 @@ export default function App() {
                   </div>
                 </div>
               ) : null}
-              <div className="rounded-2xl border border-black/5 bg-gradient-to-r from-slate-50 to-emerald-50 px-4 py-3 text-xs text-slate-500">
-                睡眠区間は同一日の 18:00〜18:00 を一日として表示しています。
-              </div>
             </div>
           </div>
         </section>
@@ -333,7 +321,6 @@ export default function App() {
         <section className="rounded-3xl border border-black/5 bg-white/80 p-6 shadow-[0_24px_60px_rgba(15,15,15,0.12)] backdrop-blur">
           <div className="flex flex-col gap-2">
             <h2 className="font-display text-2xl text-slate-900">直近1週間の睡眠区間</h2>
-            <p className="text-sm text-slate-500">18:00から翌18:00の区間を横軸24時間で表示</p>
           </div>
           <div className="mt-4 flex flex-wrap gap-3 text-xs text-slate-600">
             {sleepStageMeta.map((item) => (

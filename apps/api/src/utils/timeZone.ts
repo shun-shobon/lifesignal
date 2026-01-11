@@ -1,5 +1,6 @@
 export const DAY_MS = 24 * 60 * 60 * 1000;
 const SLEEP_DAY_START_HOUR = 18;
+const SLEEP_TODAY_CUTOFF_HOUR = 6;
 const DEFAULT_TIME_ZONE = "Asia/Tokyo";
 
 export const resolveTimeZone = (value: string | undefined) => {
@@ -91,6 +92,14 @@ export const getSleepDayStart = (date: Date, timeZone: string) => {
     return addDays(base, -1);
   }
   return base;
+};
+
+export const getSleepTodayStart = (date: Date, timeZone: string) => {
+  const local = getLocalParts(date, timeZone);
+  const dayStart = getSleepDayStart(date, timeZone);
+  const shouldShiftBack =
+    local.hour >= SLEEP_DAY_START_HOUR || local.hour < SLEEP_TODAY_CUTOFF_HOUR;
+  return shouldShiftBack ? addDays(dayStart, -1) : dayStart;
 };
 
 export const parseIsoDate = (value: string | undefined) => {

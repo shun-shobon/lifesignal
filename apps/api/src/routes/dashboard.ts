@@ -14,6 +14,7 @@ import {
   addDays,
   DAY_MS,
   getSleepDayStart,
+  getSleepTodayStart,
   parseIsoDate,
   resolveTimeZone,
 } from "../utils/timeZone";
@@ -49,7 +50,7 @@ export const registerDashboardRoutes = (api: Hono<{ Bindings: Env }>) => {
   api.get("/dashboard/sleep/today", async (c) => {
     const timeZone = resolveTimeZone(c.req.query("tz"));
     const now = new Date();
-    const dayStart = getSleepDayStart(now, timeZone);
+    const dayStart = getSleepTodayStart(now, timeZone);
     const dayEnd = addDays(dayStart, 1);
 
     const db = getDb(c.env);
