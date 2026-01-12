@@ -1,8 +1,8 @@
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
 
-import { SleepBarShape } from "./SleepBarShape";
 import type { SleepChartDatum } from "../types/dashboard";
 import { formatSleepHourTick } from "../utils/format";
+import { SleepBarShape } from "./SleepBarShape";
 
 type Props = {
   data: SleepChartDatum[];
@@ -30,18 +30,8 @@ export default function SleepWeekChart({ data }: Props) {
           yAxisId="left"
           type="category"
           dataKey="label"
-          tick={{ fill: "#6b6b6b", fontSize: 12 }}
-          width={56}
-          axisLine={false}
-          tickLine={false}
-        />
-        <YAxis
-          yAxisId="right"
-          type="category"
-          dataKey="endLabel"
-          orientation="right"
-          tick={{ fill: "#6b6b6b", fontSize: 12 }}
-          width={56}
+          tick={{ fill: "#6b6b6b", fontSize: 10 }}
+          width={16}
           axisLine={false}
           tickLine={false}
         />

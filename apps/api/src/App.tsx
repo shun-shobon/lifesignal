@@ -7,6 +7,7 @@ import {
   formatDateLabel,
   formatDuration,
   formatTimeLabel,
+  formatWeekdayLabel,
 } from "./utils/format";
 
 const HeartRateChart = lazy(() => import("./components/HeartRateChart"));
@@ -94,8 +95,7 @@ export default function App() {
       const rangeStart = new Date(day.range_start).getTime();
       const rangeEnd = new Date(day.range_end).getTime();
       const rangeHours = Math.max(1, (rangeEnd - rangeStart) / 3600000);
-      const startLabel = formatDateLabel(day.date_key);
-      const endLabel = formatDateLabel(getNextDateKey(day.date_key));
+      const label = formatWeekdayLabel(getNextDateKey(day.date_key));
       const intervals = day.intervals
         .map((interval) => {
           const start =
@@ -111,8 +111,7 @@ export default function App() {
         .filter((interval) => interval.end > interval.start);
       return {
         dateKey: day.date_key,
-        label: startLabel,
-        endLabel,
+        label,
         total: rangeHours,
         intervals,
       };
@@ -167,7 +166,7 @@ export default function App() {
           ) : null}
         </header>
 
-        <section className="grid gap-4 lg:grid-cols-[1.3fr_1fr] sm:gap-6">
+        <section className="grid gap-4 sm:gap-6">
           <div className="rounded-3xl border border-black/5 bg-white/80 p-4 shadow-[0_24px_60px_rgba(15,15,15,0.12)] backdrop-blur sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>

@@ -19,6 +19,14 @@ export const formatDateLabel = (dateKey: string) => {
   });
 };
 
+export const formatWeekdayLabel = (dateKey: string) => {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.toLocaleDateString("ja-JP", {
+    weekday: "short",
+  });
+};
+
 export const formatTimeLabel = (date: Date) =>
   date.toLocaleTimeString("ja-JP", {
     hour: "2-digit",
