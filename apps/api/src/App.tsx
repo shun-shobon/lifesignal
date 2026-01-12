@@ -144,9 +144,9 @@ export default function App() {
         <div className="absolute bottom-0 left-1/3 h-96 w-96 rounded-full bg-[#99b4ec] opacity-25 blur-[110px]" />
       </div>
 
-      <div className="relative mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10">
-        <header className="flex flex-col gap-6 rounded-3xl border border-black/5 bg-white/70 p-6 shadow-[0_24px_60px_rgba(15,15,15,0.12)] backdrop-blur">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      <div className="relative mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6 sm:gap-6 sm:px-6 sm:py-10">
+        <header className="flex flex-col gap-4 rounded-3xl border border-black/5 bg-white/70 p-4 shadow-[0_24px_60px_rgba(15,15,15,0.12)] backdrop-blur sm:gap-6 sm:p-6">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between sm:gap-6">
             <div>
               <p className="font-mono text-xs uppercase tracking-[0.3em] text-slate-500">
                 LifeSignal Pulse Deck
@@ -184,8 +184,8 @@ export default function App() {
           ) : null}
         </header>
 
-        <section className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-          <div className="rounded-3xl border border-black/5 bg-white/80 p-6 shadow-[0_24px_60px_rgba(15,15,15,0.12)] backdrop-blur">
+        <section className="grid gap-4 lg:grid-cols-[1.3fr_1fr] sm:gap-6">
+          <div className="rounded-3xl border border-black/5 bg-white/80 p-4 shadow-[0_24px_60px_rgba(15,15,15,0.12)] backdrop-blur sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="font-display text-2xl text-slate-900">
@@ -209,7 +209,7 @@ export default function App() {
                 </div>
               ) : null}
             </div>
-            <div className="mt-6 h-[260px] rounded-2xl bg-gradient-to-br from-emerald-50 via-white to-sky-50 p-4">
+            <div className="mt-4 h-[240px] rounded-2xl bg-gradient-to-br from-emerald-50 via-white to-sky-50 p-3 sm:mt-6 sm:h-[260px] sm:p-4">
               {heartRateSeries.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={heartRateSeries} margin={{ left: 8, right: 20 }}>
@@ -253,13 +253,13 @@ export default function App() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-black/5 bg-white/80 p-6 shadow-[0_24px_60px_rgba(15,15,15,0.12)] backdrop-blur">
+          <div className="rounded-3xl border border-black/5 bg-white/80 p-4 shadow-[0_24px_60px_rgba(15,15,15,0.12)] backdrop-blur sm:p-6">
             <div className="flex flex-col gap-4">
               <div>
                 <h2 className="font-display text-2xl text-slate-900">今日の睡眠</h2>
               </div>
               {sleepSummary ? (
-                <div className="rounded-3xl border border-black/5 bg-white px-6 py-6">
+                <div className="rounded-3xl border border-black/5 bg-white px-4 py-4 sm:px-6 sm:py-6">
                   <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">
                     {formatDateLabel(sleepSummary.label)}
                   </p>
@@ -276,7 +276,7 @@ export default function App() {
                 </div>
               )}
               {sleepStage ? (
-                <div className="rounded-2xl border border-black/5 bg-white px-4 py-4">
+                <div className="rounded-2xl border border-black/5 bg-white px-3 py-3 sm:px-4 sm:py-4">
                   <div className="flex items-center justify-between">
                     <p className="text-sm font-semibold text-slate-800">睡眠ステージ</p>
                     <p className="font-mono text-xs text-slate-400">
@@ -323,7 +323,7 @@ export default function App() {
           </div>
         </section>
 
-        <section className="rounded-3xl border border-black/5 bg-white/80 p-6 shadow-[0_24px_60px_rgba(15,15,15,0.12)] backdrop-blur">
+        <section className="rounded-3xl border border-black/5 bg-white/80 p-4 shadow-[0_24px_60px_rgba(15,15,15,0.12)] backdrop-blur sm:p-6">
           <div className="flex flex-col gap-2">
             <h2 className="font-display text-2xl text-slate-900">直近1週間の睡眠区間</h2>
           </div>
@@ -340,7 +340,7 @@ export default function App() {
               </div>
             ))}
           </div>
-          <div className="mt-6 h-[360px] rounded-2xl bg-gradient-to-br from-emerald-50 via-white to-sky-50 p-4">
+          <div className="mt-4 h-[300px] rounded-2xl bg-gradient-to-br from-emerald-50 via-white to-sky-50 p-3 sm:mt-6 sm:h-[360px] sm:p-4">
             {sleepWeekChartData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
