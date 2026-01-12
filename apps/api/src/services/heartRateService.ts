@@ -24,7 +24,7 @@ type HeartRateInsert = {
 
 export const insertHeartRateSamples = async (
   db: ReturnType<typeof import("drizzle-orm/d1").drizzle>,
-  samples: readonly HeartRateInsert[]
+  samples: readonly HeartRateInsert[],
 ) => {
   const now = new Date().toISOString();
   const rows = samples.map((sample) => ({
@@ -52,7 +52,7 @@ export const insertHeartRateSamples = async (
 
 export const deleteHeartRateSamples = async (
   db: ReturnType<typeof import("drizzle-orm/d1").drizzle>,
-  deletedIds: readonly string[]
+  deletedIds: readonly string[],
 ) => {
   if (deletedIds.length === 0) {
     return 0;
@@ -69,7 +69,7 @@ export const deleteHeartRateSamples = async (
 export const fetchHeartRateSeries = async (
   db: ReturnType<typeof import("drizzle-orm/d1").drizzle>,
   from: Date,
-  to: Date
+  to: Date,
 ) =>
   db
     .select()
@@ -77,7 +77,7 @@ export const fetchHeartRateSeries = async (
     .where(
       and(
         gte(heartRateSamples.startAt, from.toISOString()),
-        lte(heartRateSamples.startAt, to.toISOString())
-      )
+        lte(heartRateSamples.startAt, to.toISOString()),
+      ),
     )
     .orderBy(asc(heartRateSamples.startAt));

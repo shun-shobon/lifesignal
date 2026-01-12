@@ -1,4 +1,10 @@
-import { index, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import {
+  index,
+  integer,
+  real,
+  sqliteTable,
+  text,
+} from "drizzle-orm/sqlite-core";
 
 export const heartRateSamples = sqliteTable(
   "heart_rate_samples",
@@ -15,7 +21,7 @@ export const heartRateSamples = sqliteTable(
   (table) => ({
     startAtIdx: index("heart_rate_start_at_idx").on(table.startAt),
     sourceIdx: index("heart_rate_source_idx").on(table.sourceId),
-  })
+  }),
 );
 
 export const sleepSamples = sqliteTable(
@@ -33,5 +39,5 @@ export const sleepSamples = sqliteTable(
   (table) => ({
     startAtIdx: index("sleep_start_at_idx").on(table.startAt),
     sourceIdx: index("sleep_source_idx").on(table.sourceId),
-  })
+  }),
 );

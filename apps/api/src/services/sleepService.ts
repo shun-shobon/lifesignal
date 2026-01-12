@@ -24,7 +24,7 @@ type SleepInsert = {
 
 export const insertSleepSamples = async (
   db: ReturnType<typeof import("drizzle-orm/d1").drizzle>,
-  samples: readonly SleepInsert[]
+  samples: readonly SleepInsert[],
 ) => {
   const now = new Date().toISOString();
   const rows = samples.map((sample) => ({
@@ -52,7 +52,7 @@ export const insertSleepSamples = async (
 
 export const deleteSleepSamples = async (
   db: ReturnType<typeof import("drizzle-orm/d1").drizzle>,
-  deletedIds: readonly string[]
+  deletedIds: readonly string[],
 ) => {
   if (deletedIds.length === 0) {
     return 0;
@@ -69,7 +69,7 @@ export const deleteSleepSamples = async (
 export const fetchSleepSamplesBetween = async (
   db: ReturnType<typeof import("drizzle-orm/d1").drizzle>,
   rangeStart: Date,
-  rangeEnd: Date
+  rangeEnd: Date,
 ) =>
   db
     .select()
@@ -77,7 +77,7 @@ export const fetchSleepSamplesBetween = async (
     .where(
       and(
         lt(sleepSamples.startAt, rangeEnd.toISOString()),
-        gt(sleepSamples.endAt, rangeStart.toISOString())
-      )
+        gt(sleepSamples.endAt, rangeStart.toISOString()),
+      ),
     )
     .orderBy(asc(sleepSamples.startAt));

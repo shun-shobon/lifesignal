@@ -8,7 +8,10 @@ import {
 import type { Env } from "../types";
 import { getDb } from "../services/db";
 import { fetchHeartRateSeries } from "../services/heartRateService";
-import { buildSleepTodayResponse, buildSleepWeekResponse } from "../services/sleepAggregation";
+import {
+  buildSleepTodayResponse,
+  buildSleepWeekResponse,
+} from "../services/sleepAggregation";
 import { fetchSleepSamplesBetween } from "../services/sleepService";
 import {
   addDays,

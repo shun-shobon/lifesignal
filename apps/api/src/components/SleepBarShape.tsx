@@ -23,7 +23,7 @@ export const SleepBarShape = (props: {
   }
 
   const stageColors = Object.fromEntries(
-    sleepStageMeta.map((item) => [item.key, item.color])
+    sleepStageMeta.map((item) => [item.key, item.color]),
   );
   const intervals = payload.intervals ?? [];
   return (
@@ -50,7 +50,10 @@ export const SleepBarShape = (props: {
       ) : (
         intervals.map((interval, index) => {
           const left = x + (interval.start / 24) * width;
-          const span = Math.max(2, ((interval.end - interval.start) / 24) * width);
+          const span = Math.max(
+            2,
+            ((interval.end - interval.start) / 24) * width,
+          );
           const color = stageColors[interval.stage] ?? "#d4d4d8";
           return (
             <rect

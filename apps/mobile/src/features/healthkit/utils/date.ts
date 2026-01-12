@@ -5,10 +5,10 @@ export const formatDateKey = (date: Date) => {
   return `${year}-${month}-${day}`;
 };
 
-export const withTimeout = async <T,>(
+export const withTimeout = async <T>(
   promise: Promise<T>,
   timeoutMs: number,
-  label: string
+  label: string,
 ) => {
   let timer: ReturnType<typeof setTimeout> | null = null;
   const timeout = new Promise<never>((_, reject) => {

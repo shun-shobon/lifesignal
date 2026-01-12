@@ -21,7 +21,7 @@ export const clipInterval = (
   start: Date,
   end: Date,
   rangeStart: Date,
-  rangeEnd: Date
+  rangeEnd: Date,
 ): Interval | null => {
   const clippedStart = start < rangeStart ? rangeStart : start;
   const clippedEnd = end > rangeEnd ? rangeEnd : end;
@@ -36,7 +36,7 @@ export const mergeIntervals = (intervals: Interval[]) => {
     return [];
   }
   const sorted = [...intervals].sort(
-    (a, b) => a.start.getTime() - b.start.getTime()
+    (a, b) => a.start.getTime() - b.start.getTime(),
   );
   const merged: Interval[] = [sorted[0]];
   for (let i = 1; i < sorted.length; i += 1) {
@@ -56,7 +56,7 @@ export const mergeStageIntervals = (intervals: StageInterval[]) => {
     return [];
   }
   const sorted = [...intervals].sort(
-    (a, b) => a.start.getTime() - b.start.getTime()
+    (a, b) => a.start.getTime() - b.start.getTime(),
   );
   const merged: StageInterval[] = [sorted[0]];
   for (let i = 1; i < sorted.length; i += 1) {

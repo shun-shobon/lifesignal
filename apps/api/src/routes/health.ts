@@ -1,9 +1,6 @@
 import { Hono } from "hono";
 import type { Context } from "hono";
-import {
-  HeartRateUploadSchema,
-  SleepUploadSchema,
-} from "@lifesignal/schema";
+import { HeartRateUploadSchema, SleepUploadSchema } from "@lifesignal/schema";
 
 import type { Env } from "../types";
 import { getDb } from "../services/db";
@@ -45,7 +42,9 @@ export const registerHealthRoutes = (api: Hono<{ Bindings: Env }>) => {
     const db = getDb(c.env);
     const inserted = await insertHeartRateSamples(db, parsed.data.samples);
 
-    const deletedIds = parsed.data.deleted_samples.map((item) => item.sample_id);
+    const deletedIds = parsed.data.deleted_samples.map(
+      (item) => item.sample_id,
+    );
     const deleted = await deleteHeartRateSamples(db, deletedIds);
 
     return c.json({ inserted, deleted });
@@ -64,7 +63,9 @@ export const registerHealthRoutes = (api: Hono<{ Bindings: Env }>) => {
     const db = getDb(c.env);
     const inserted = await insertSleepSamples(db, parsed.data.samples);
 
-    const deletedIds = parsed.data.deleted_samples.map((item) => item.sample_id);
+    const deletedIds = parsed.data.deleted_samples.map(
+      (item) => item.sample_id,
+    );
     const deleted = await deleteSleepSamples(db, deletedIds);
 
     return c.json({ inserted, deleted });

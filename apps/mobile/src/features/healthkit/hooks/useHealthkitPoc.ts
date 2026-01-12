@@ -112,7 +112,7 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
         getAppState: () => appStateRef.current,
         onCountChange: setLogCount,
       }),
-    [deviceInfo]
+    [deviceInfo],
   );
 
   const uploadClient = useMemo(
@@ -123,7 +123,7 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
         baseUrl: apiBaseUrl,
         apiToken,
       }),
-    [apiBaseUrl, apiToken, deviceInfo, logService]
+    [apiBaseUrl, apiToken, deviceInfo, logService],
   );
 
   useEffect(() => {
@@ -165,7 +165,7 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
     setApiBaseUrlInput(nextBaseUrl);
     await persistSettings(bgDeliveryRef.current, subscriptions, nextBaseUrl);
     updateStatus(
-      nextBaseUrl ? "API URLを保存しました" : "API URLをクリアしました"
+      nextBaseUrl ? "API URLを保存しました" : "API URLをクリアしました",
     );
   }, [apiBaseUrlInput, subscriptions, updateStatus]);
 
@@ -173,9 +173,14 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
     const nextToken = apiTokenInput.trim();
     setApiToken(nextToken);
     setApiTokenInput(nextToken);
-    await persistSettings(bgDeliveryRef.current, subscriptions, undefined, nextToken);
+    await persistSettings(
+      bgDeliveryRef.current,
+      subscriptions,
+      undefined,
+      nextToken,
+    );
     updateStatus(
-      nextToken ? "APIトークンを保存しました" : "APIトークンをクリアしました"
+      nextToken ? "APIトークンを保存しました" : "APIトークンをクリアしました",
     );
   }, [apiTokenInput, subscriptions, updateStatus]);
 
@@ -219,7 +224,7 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
         [sampleType]: count,
       }));
     },
-    [logService]
+    [logService],
   );
 
   const logManualSync = useCallback(
@@ -229,7 +234,7 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
         trigger,
       });
     },
-    [logService]
+    [logService],
   );
 
   const syncHeartRate = useCallback(
@@ -294,7 +299,7 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
         if (trigger === "manual" && samples.length === 0) {
           const now = new Date();
           const fallbackStart = new Date(
-            now.getTime() - HEART_RATE_FALLBACK_HOURS * 60 * 60 * 1000
+            now.getTime() - HEART_RATE_FALLBACK_HOURS * 60 * 60 * 1000,
           );
           try {
             const fallbackSamples = await queryQuantityFallback(
@@ -305,7 +310,7 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
                 unit: "count/min",
                 timeoutMs: HEALTHKIT_QUERY_TIMEOUT_MS,
                 label: "heartRate_fallback",
-              }
+              },
             );
             samples = fallbackSamples;
             deletedSamples = [];
@@ -393,7 +398,7 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
         syncLocksRef.current.heartRate = false;
       }
     },
-    [logService, uploadClient]
+    [logService, uploadClient],
   );
 
   const syncSleep = useCallback(
@@ -423,10 +428,10 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
         const now = new Date();
         const overlapMs = SLEEP_OVERLAP_HOURS * 60 * 60 * 1000;
         const fallbackStart = new Date(
-          now.getTime() - DEFAULT_SLEEP_LOOKBACK_DAYS * 24 * 60 * 60 * 1000
+          now.getTime() - DEFAULT_SLEEP_LOOKBACK_DAYS * 24 * 60 * 60 * 1000,
         );
         const startDate = new Date(
-          Math.max(fallbackStart.getTime() - overlapMs, 0)
+          Math.max(fallbackStart.getTime() - overlapMs, 0),
         );
         const anchor = await loadAnchor("sleep");
         anchorHash = anchor ? hashString(anchor) : null;
@@ -471,7 +476,7 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
                 endDate: now,
                 timeoutMs: HEALTHKIT_QUERY_TIMEOUT_MS,
                 label: "sleep_fallback",
-              }
+              },
             );
             samples = fallbackSamples;
             deletedSamples = [];
@@ -551,7 +556,7 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
         syncLocksRef.current.sleep = false;
       }
     },
-    [logService, uploadClient]
+    [logService, uploadClient],
   );
 
   const startSubscriptions = useCallback(async () => {
@@ -570,13 +575,9 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
           "errorMessage" in args && args.errorMessage
             ? args.errorMessage
             : undefined;
-        await logObserverFire(
-          "heartRate",
-          count,
-          error
-        );
+        await logObserverFire("heartRate", count, error);
         syncHeartRate("observer");
-      }
+      },
     );
     sleepSubRef.current = subscribeToCategorySamples(
       SLEEP_IDENTIFIER,
@@ -586,13 +587,9 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
           "errorMessage" in args && args.errorMessage
             ? args.errorMessage
             : undefined;
-        await logObserverFire(
-          "sleep",
-          count,
-          error
-        );
+        await logObserverFire("sleep", count, error);
         syncSleep("observer");
-      }
+      },
     );
     const nextSubscriptions = { heartRate: true, sleep: true };
     setSubscriptions(nextSubscriptions);
@@ -623,7 +620,9 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
       sleep: Boolean(parsed.subscriptions?.sleep),
     };
     const restoredBaseUrl =
-      typeof parsed.baseUrl === "string" ? parsed.baseUrl : DEFAULT_API_BASE_URL;
+      typeof parsed.baseUrl === "string"
+        ? parsed.baseUrl
+        : DEFAULT_API_BASE_URL;
     const restoredToken =
       typeof parsed.apiToken === "string" ? parsed.apiToken : DEFAULT_API_TOKEN;
     bgDeliveryRef.current = restoredBg;
@@ -639,7 +638,7 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
       try {
         await enableBackgroundDelivery(
           HEART_RATE_IDENTIFIER,
-          UpdateFrequency.immediate
+          UpdateFrequency.immediate,
         );
       } catch {
         failures.push("heartRate");
@@ -649,7 +648,7 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
       try {
         await enableBackgroundDelivery(
           SLEEP_IDENTIFIER,
-          UpdateFrequency.immediate
+          UpdateFrequency.immediate,
         );
       } catch {
         failures.push("sleep");
@@ -692,9 +691,7 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
       }
       try {
         const identifier =
-          sampleType === "heartRate"
-            ? HEART_RATE_IDENTIFIER
-            : SLEEP_IDENTIFIER;
+          sampleType === "heartRate" ? HEART_RATE_IDENTIFIER : SLEEP_IDENTIFIER;
         if (enable) {
           await enableBackgroundDelivery(identifier, UpdateFrequency.immediate);
         } else {
@@ -709,17 +706,17 @@ export function useHealthkitPoc(): UseHealthkitPocResult {
         updateStatus(
           `${
             sampleType === "heartRate" ? "心拍" : "睡眠"
-          }のBackgroundDeliveryを${enable ? "有効化" : "無効化"}しました`
+          }のBackgroundDeliveryを${enable ? "有効化" : "無効化"}しました`,
         );
       } catch {
         updateStatus(
           `${
             sampleType === "heartRate" ? "心拍" : "睡眠"
-          }のBackgroundDelivery設定に失敗しました`
+          }のBackgroundDelivery設定に失敗しました`,
         );
       }
     },
-    [subscriptions, updateStatus]
+    [subscriptions, updateStatus],
   );
 
   const handleManualSync = useCallback(async () => {

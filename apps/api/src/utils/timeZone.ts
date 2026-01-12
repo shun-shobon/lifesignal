@@ -47,7 +47,7 @@ export const getTimeZoneOffset = (date: Date, timeZone: string) => {
     local.day,
     local.hour,
     local.minute,
-    local.second
+    local.second,
   );
   return asUTC - date.getTime();
 };
@@ -59,9 +59,11 @@ export const makeDateInTimeZone = (
   hour: number,
   minute: number,
   second: number,
-  timeZone: string
+  timeZone: string,
 ) => {
-  const utcDate = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+  const utcDate = new Date(
+    Date.UTC(year, month - 1, day, hour, minute, second),
+  );
   const offset = getTimeZoneOffset(utcDate, timeZone);
   return new Date(utcDate.getTime() - offset);
 };
@@ -86,7 +88,7 @@ export const getSleepDayStart = (date: Date, timeZone: string) => {
     SLEEP_DAY_START_HOUR,
     0,
     0,
-    timeZone
+    timeZone,
   );
   if (local.hour < SLEEP_DAY_START_HOUR) {
     return addDays(base, -1);

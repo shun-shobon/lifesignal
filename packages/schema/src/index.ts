@@ -125,7 +125,9 @@ export type DeletedSample = z.infer<typeof DeletedSampleSchema>;
 export type HeartRateUpload = z.infer<typeof HeartRateUploadSchema>;
 export type SleepUpload = z.infer<typeof SleepUploadSchema>;
 export type HeartRatePoint = z.infer<typeof HeartRatePointSchema>;
-export type HeartRateSeriesResponse = z.infer<typeof HeartRateSeriesResponseSchema>;
+export type HeartRateSeriesResponse = z.infer<
+  typeof HeartRateSeriesResponseSchema
+>;
 export type SleepInterval = z.infer<typeof SleepIntervalSchema>;
 export type SleepDay = z.infer<typeof SleepDaySchema>;
 export type SleepWeekResponse = z.infer<typeof SleepWeekResponseSchema>;

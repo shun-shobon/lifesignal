@@ -4,7 +4,7 @@ export const createBatchId = () =>
 export const createRequestId = () =>
   `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
-export const chunkArray = <T,>(items: readonly T[], size: number) => {
+export const chunkArray = <T>(items: readonly T[], size: number) => {
   if (size <= 0) {
     return [Array.from(items)];
   }
@@ -23,11 +23,7 @@ export const hashString = (value: string) => {
   for (let i = 0; i < value.length; i += 1) {
     hash ^= value.charCodeAt(i);
     hash +=
-      (hash << 1) +
-      (hash << 4) +
-      (hash << 7) +
-      (hash << 8) +
-      (hash << 24);
+      (hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24);
   }
   return `h${(hash >>> 0).toString(16)}`;
 };

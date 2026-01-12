@@ -46,7 +46,7 @@ type CategoryAnchorConfig<T extends CategoryTypeIdentifier> = {
 };
 
 const runQuantityAnchorQuery = async (
-  config: QuantityAnchorConfig
+  config: QuantityAnchorConfig,
 ): Promise<AnchorQueryResult<QuantitySample>> => {
   let samples: QuantitySample[] = [];
   let deletedSamples: DeletedSample[] = [];
@@ -65,11 +65,11 @@ const runQuantityAnchorQuery = async (
           limit: config.limit,
         }),
         config.timeoutMs,
-        `${config.labelPrefix}_${pageCount + 1}`
+        `${config.labelPrefix}_${pageCount + 1}`,
       );
       samples = samples.concat(Array.from(result.samples ?? []));
       deletedSamples = deletedSamples.concat(
-        Array.from(result.deletedSamples ?? [])
+        Array.from(result.deletedSamples ?? []),
       );
       newAnchor = result.newAnchor ?? newAnchor;
       pageCount += 1;
@@ -96,7 +96,7 @@ const runQuantityAnchorQuery = async (
 };
 
 const runCategoryAnchorQuery = async <T extends CategoryTypeIdentifier>(
-  config: CategoryAnchorConfig<T>
+  config: CategoryAnchorConfig<T>,
 ): Promise<AnchorQueryResult<CategorySampleTyped<T>>> => {
   let samples: CategorySampleTyped<T>[] = [];
   let deletedSamples: DeletedSample[] = [];
@@ -115,11 +115,11 @@ const runCategoryAnchorQuery = async <T extends CategoryTypeIdentifier>(
           limit: config.limit,
         }),
         config.timeoutMs,
-        `${config.labelPrefix}_${pageCount + 1}`
+        `${config.labelPrefix}_${pageCount + 1}`,
       );
       samples = samples.concat(Array.from(result.samples ?? []));
       deletedSamples = deletedSamples.concat(
-        Array.from(result.deletedSamples ?? [])
+        Array.from(result.deletedSamples ?? []),
       );
       newAnchor = result.newAnchor ?? newAnchor;
       pageCount += 1;
@@ -146,13 +146,13 @@ const runCategoryAnchorQuery = async <T extends CategoryTypeIdentifier>(
 };
 
 export const queryQuantitySamplesWithAnchorPaged = async (
-  config: QuantityAnchorConfig
+  config: QuantityAnchorConfig,
 ) => runQuantityAnchorQuery(config);
 
 export const queryCategorySamplesWithAnchorPaged = async <
-  T extends CategoryTypeIdentifier
+  T extends CategoryTypeIdentifier,
 >(
-  config: CategoryAnchorConfig<T>
+  config: CategoryAnchorConfig<T>,
 ) => runCategoryAnchorQuery(config);
 
 export const queryQuantityFallback = async (
@@ -163,7 +163,7 @@ export const queryQuantityFallback = async (
     unit: string;
     timeoutMs: number;
     label: string;
-  }
+  },
 ) => {
   const result = await withTimeout(
     queryQuantitySamples(identifier, {
@@ -177,7 +177,7 @@ export const queryQuantityFallback = async (
       },
     } satisfies QueryOptionsWithSortOrderAndUnit),
     options.timeoutMs,
-    options.label
+    options.label,
   );
   return Array.from(result);
 };
@@ -189,7 +189,7 @@ export const queryCategoryFallback = async <T extends CategoryTypeIdentifier>(
     endDate: Date;
     timeoutMs: number;
     label: string;
-  }
+  },
 ) => {
   const result = await withTimeout(
     queryCategorySamples(identifier, {
@@ -203,7 +203,7 @@ export const queryCategoryFallback = async <T extends CategoryTypeIdentifier>(
       },
     } satisfies QueryOptionsWithSortOrder),
     options.timeoutMs,
-    options.label
+    options.label,
   );
   return Array.from(result);
 };

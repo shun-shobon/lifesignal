@@ -12,7 +12,8 @@ export type SubscriptionHandle = { remove: () => void };
 export type LogEvent = Record<string, unknown>;
 
 export type HeartRateQuantitySample = QuantitySample;
-export type SleepCategorySample = CategorySampleTyped<"HKCategoryTypeIdentifierSleepAnalysis">;
+export type SleepCategorySample =
+  CategorySampleTyped<"HKCategoryTypeIdentifierSleepAnalysis">;
 
 export type BySampleType<T> = Record<SampleType, T>;
 
@@ -53,7 +54,10 @@ export type UseHealthkitPocResult = {
   setApiTokenInput: (value: string) => void;
   saveApiToken: () => Promise<void>;
   handleRequestAuthorization: () => Promise<void>;
-  toggleBackgroundDelivery: (sampleType: SampleType, enable: boolean) => Promise<void>;
+  toggleBackgroundDelivery: (
+    sampleType: SampleType,
+    enable: boolean,
+  ) => Promise<void>;
   startSubscriptions: () => Promise<void>;
   stopSubscriptions: () => void;
   handleManualSync: () => Promise<void>;

@@ -5,11 +5,22 @@ import {
   type HeartRateUpload,
   type SleepUpload,
 } from "@lifesignal/schema";
-import type { DeletedSample, QuantitySample } from "@kingstinct/react-native-healthkit";
+import type {
+  DeletedSample,
+  QuantitySample,
+} from "@kingstinct/react-native-healthkit";
 
-import { LOG_MAX_RESPONSE_BODY_CHARS, UPLOAD_BATCH_SIZE } from "../../../lib/constants";
+import {
+  LOG_MAX_RESPONSE_BODY_CHARS,
+  UPLOAD_BATCH_SIZE,
+} from "../../../lib/constants";
 import type { LogEvent, SampleType, SleepCategorySample } from "../types";
-import { chunkArray, createRequestId, hashString, safeTruncate } from "../utils/hash";
+import {
+  chunkArray,
+  createRequestId,
+  hashString,
+  safeTruncate,
+} from "../utils/hash";
 import { toHeartRateSample, toSleepSample } from "../utils/mapping";
 
 type UploadJob =
@@ -51,7 +62,7 @@ export const createUploadClient = ({
     sampleType: SampleType,
     batchId: string,
     payload: HeartRateUpload | SleepUpload,
-    count: number
+    count: number,
   ) => {
     const requestId = createRequestId();
     const endpoint =
@@ -105,7 +116,7 @@ export const createUploadClient = ({
       status = response.status;
       responseBody = safeTruncate(
         await response.text(),
-        LOG_MAX_RESPONSE_BODY_CHARS
+        LOG_MAX_RESPONSE_BODY_CHARS,
       );
       response.headers.forEach((value, key) => {
         if (key === "content-type" || key === "x-request-id") {
@@ -145,7 +156,7 @@ export const createUploadClient = ({
 
     if (job.sampleType === "heartRate") {
       const mappedSamples = job.samples.map((sample) =>
-        toHeartRateSample(sample, deviceInfo)
+        toHeartRateSample(sample, deviceInfo),
       );
 
       if (mappedSamples.length === 0 && mappedDeleted.length === 0) {
@@ -168,13 +179,18 @@ export const createUploadClient = ({
           chunk_index: i + 1,
           chunk_total: chunks.length,
         });
-        await uploadBatch(job.sampleType, chunkBatchId, payload, chunks[i].length);
+        await uploadBatch(
+          job.sampleType,
+          chunkBatchId,
+          payload,
+          chunks[i].length,
+        );
       }
       return;
     }
 
     const mappedSamples = job.samples.map((sample) =>
-      toSleepSample(sample, deviceInfo)
+      toSleepSample(sample, deviceInfo),
     );
 
     if (mappedSamples.length === 0 && mappedDeleted.length === 0) {
@@ -197,7 +213,12 @@ export const createUploadClient = ({
         chunk_index: i + 1,
         chunk_total: chunks.length,
       });
-      await uploadBatch(job.sampleType, chunkBatchId, payload, chunks[i].length);
+      await uploadBatch(
+        job.sampleType,
+        chunkBatchId,
+        payload,
+        chunks[i].length,
+      );
     }
   };
 

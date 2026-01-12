@@ -172,7 +172,10 @@ export default function Index() {
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>手動同期</Text>
-        <ActionButton label="心拍を手動同期" onPress={handleManualSyncHeartRate} />
+        <ActionButton
+          label="心拍を手動同期"
+          onPress={handleManualSyncHeartRate}
+        />
         <ActionButton label="睡眠を手動同期" onPress={handleManualSyncSleep} />
         <ActionButton label="両方同期" onPress={handleManualSync} />
       </View>

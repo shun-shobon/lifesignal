@@ -29,7 +29,7 @@ export const persistSettings = async (
   bgDelivery: BgDeliveryState,
   subscriptions: SubscriptionsState,
   baseUrl?: string,
-  apiToken?: string
+  apiToken?: string,
 ) => {
   const payload: PersistedSettings = {
     bgDelivery,
@@ -49,7 +49,10 @@ export const persistSettings = async (
         if (typeof parsed.baseUrl === "string" && typeof baseUrl !== "string") {
           payload.baseUrl = parsed.baseUrl;
         }
-        if (typeof parsed.apiToken === "string" && typeof apiToken !== "string") {
+        if (
+          typeof parsed.apiToken === "string" &&
+          typeof apiToken !== "string"
+        ) {
           payload.apiToken = parsed.apiToken;
         }
       } catch {
@@ -83,7 +86,10 @@ export const loadLastSyncTimes = async (): Promise<LastSyncTimes> => {
   };
 };
 
-export const saveLastSync = async (sampleType: SampleType, valueIso: string) => {
+export const saveLastSync = async (
+  sampleType: SampleType,
+  valueIso: string,
+) => {
   const key =
     sampleType === "heartRate"
       ? STORAGE_KEYS.heartRateLastSync
@@ -108,15 +114,17 @@ export const loadAnchor = async (sampleType: SampleType) => {
 };
 
 export const getOrCreateHeartRateBaseline = async () => {
-  const baselineRaw = await AsyncStorage.getItem(STORAGE_KEYS.heartRateBaseline);
+  const baselineRaw = await AsyncStorage.getItem(
+    STORAGE_KEYS.heartRateBaseline,
+  );
   let baselineDate = baselineRaw ? new Date(baselineRaw) : null;
   if (!baselineDate || Number.isNaN(baselineDate.getTime())) {
     baselineDate = new Date(
-      Date.now() - HEART_RATE_BASELINE_HOURS * 60 * 60 * 1000
+      Date.now() - HEART_RATE_BASELINE_HOURS * 60 * 60 * 1000,
     );
     await AsyncStorage.setItem(
       STORAGE_KEYS.heartRateBaseline,
-      baselineDate.toISOString()
+      baselineDate.toISOString(),
     );
   }
   return baselineDate;

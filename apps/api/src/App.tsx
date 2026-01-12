@@ -32,14 +32,8 @@ const getNextDateKey = (dateKey: string) => {
 };
 
 export default function App() {
-  const {
-    heartRate,
-    sleepToday,
-    sleepWeek,
-    error,
-    loading,
-    updatedAt,
-  } = useDashboardData();
+  const { heartRate, sleepToday, sleepWeek, error, loading, updatedAt } =
+    useDashboardData();
 
   const heartRateStats = useMemo(() => {
     if (!heartRate || heartRate.points.length === 0) {
@@ -158,8 +152,8 @@ export default function App() {
                   loading
                     ? "rounded-full border border-amber-500/40 bg-amber-100 px-4 py-2 text-xs font-semibold text-amber-700"
                     : error
-                    ? "rounded-full border border-rose-500/40 bg-rose-100 px-4 py-2 text-xs font-semibold text-rose-700"
-                    : "rounded-full border border-emerald-500/40 bg-emerald-100 px-4 py-2 text-xs font-semibold text-emerald-700"
+                      ? "rounded-full border border-rose-500/40 bg-rose-100 px-4 py-2 text-xs font-semibold text-rose-700"
+                      : "rounded-full border border-emerald-500/40 bg-emerald-100 px-4 py-2 text-xs font-semibold text-emerald-700"
                 }
               >
                 {loading ? "更新中" : error ? "エラー" : "最新"}
@@ -209,12 +203,21 @@ export default function App() {
                 </div>
               ) : null}
             </div>
-            <div className="mt-4 h-[240px] rounded-2xl bg-gradient-to-br from-emerald-50 via-white to-sky-50 p-3 sm:mt-6 sm:h-[260px] sm:p-4">
+            <div className="mt-4 h-[240px] rounded-2xl bg-gradient-to-br from-emerald-50 via-white to-sky-50 sm:mt-6 sm:h-[260px]">
               {heartRateSeries.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={heartRateSeries} margin={{ left: 8, right: 20 }}>
+                  <LineChart
+                    data={heartRateSeries}
+                    margin={{ left: 8, right: 20 }}
+                  >
                     <defs>
-                      <linearGradient id="lineGradient" x1="0" y1="0" x2="1" y2="1">
+                      <linearGradient
+                        id="lineGradient"
+                        x1="0"
+                        y1="0"
+                        x2="1"
+                        y2="1"
+                      >
                         <stop offset="0%" stopColor="#0e9488" />
                         <stop offset="100%" stopColor="#4c7dff" />
                       </linearGradient>
@@ -256,7 +259,9 @@ export default function App() {
           <div className="rounded-3xl border border-black/5 bg-white/80 p-4 shadow-[0_24px_60px_rgba(15,15,15,0.12)] backdrop-blur sm:p-6">
             <div className="flex flex-col gap-4">
               <div>
-                <h2 className="font-display text-2xl text-slate-900">今日の睡眠</h2>
+                <h2 className="font-display text-2xl text-slate-900">
+                  今日の睡眠
+                </h2>
               </div>
               {sleepSummary ? (
                 <div className="rounded-3xl border border-black/5 bg-white px-4 py-4 sm:px-6 sm:py-6">
@@ -278,7 +283,9 @@ export default function App() {
               {sleepStage ? (
                 <div className="rounded-2xl border border-black/5 bg-white px-3 py-3 sm:px-4 sm:py-4">
                   <div className="flex items-center justify-between">
-                    <p className="text-sm font-semibold text-slate-800">睡眠ステージ</p>
+                    <p className="text-sm font-semibold text-slate-800">
+                      睡眠ステージ
+                    </p>
                     <p className="font-mono text-xs text-slate-400">
                       合計 {formatDuration(sleepStage.total)}
                     </p>
@@ -325,7 +332,9 @@ export default function App() {
 
         <section className="rounded-3xl border border-black/5 bg-white/80 p-4 shadow-[0_24px_60px_rgba(15,15,15,0.12)] backdrop-blur sm:p-6">
           <div className="flex flex-col gap-2">
-            <h2 className="font-display text-2xl text-slate-900">直近1週間の睡眠区間</h2>
+            <h2 className="font-display text-2xl text-slate-900">
+              直近1週間の睡眠区間
+            </h2>
           </div>
           <div className="mt-4 flex flex-wrap gap-3 text-xs text-slate-600">
             {sleepStageMeta.map((item) => (
@@ -340,7 +349,7 @@ export default function App() {
               </div>
             ))}
           </div>
-          <div className="mt-4 h-[300px] rounded-2xl bg-gradient-to-br from-emerald-50 via-white to-sky-50 p-3 sm:mt-6 sm:h-[360px] sm:p-4">
+          <div className="mt-4 h-[300px] rounded-2xl bg-gradient-to-br from-emerald-50 via-white to-sky-50 sm:mt-6 sm:h-[360px]">
             {sleepWeekChartData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
@@ -392,7 +401,6 @@ export default function App() {
             )}
           </div>
         </section>
-
       </div>
     </div>
   );

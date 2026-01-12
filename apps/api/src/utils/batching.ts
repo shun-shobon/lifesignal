@@ -19,10 +19,10 @@ const isSqlVariableError = (error: unknown) => {
   return message.includes("too many SQL variables");
 };
 
-export const runInBatches = async <T,>(
+export const runInBatches = async <T>(
   items: readonly T[],
   initialBatchSize: number,
-  runner: (batch: T[]) => Promise<void>
+  runner: (batch: T[]) => Promise<void>,
 ) => {
   if (items.length === 0) {
     return;

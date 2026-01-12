@@ -54,7 +54,8 @@ export const mapNetwork = (state: Network.NetworkState) => {
 };
 
 export const buildDeviceInfo = (): DeviceInfo => {
-  const osVersion = `${Device.osName ?? "iOS"} ${Device.osVersion ?? ""}`.trim();
+  const osVersion =
+    `${Device.osName ?? "iOS"} ${Device.osVersion ?? ""}`.trim();
   let timeZone = "UTC";
   try {
     timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -90,7 +91,7 @@ export const mapSleepStage = (value?: number): SleepStage => {
 
 export const toHeartRateSample = (
   sample: QuantitySample,
-  deviceInfo: DeviceInfo
+  deviceInfo: DeviceInfo,
 ): HeartRateSample => ({
   sample_id: sample.uuid,
   start_at: sample.startDate.toISOString(),
@@ -102,7 +103,7 @@ export const toHeartRateSample = (
 
 export const toSleepSample = (
   sample: SleepCategorySample,
-  deviceInfo: DeviceInfo
+  deviceInfo: DeviceInfo,
 ): SleepSample => ({
   sample_id: sample.uuid,
   start_at: sample.startDate.toISOString(),
@@ -135,7 +136,9 @@ export const getSampleRange = <T extends SampleCore>(samples: readonly T[]) => {
   return { earliest, latest };
 };
 
-export const dedupeSamplesByUuid = <T extends SampleCore>(samples: readonly T[]) => {
+export const dedupeSamplesByUuid = <T extends SampleCore>(
+  samples: readonly T[],
+) => {
   const seen = new Set<string>();
   return samples.filter((sample) => {
     if (seen.has(sample.uuid)) {

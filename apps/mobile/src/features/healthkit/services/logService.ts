@@ -77,7 +77,9 @@ export const createLogService = ({
     const [batteryLevel, batteryState, isLowPowerMode, networkState] =
       await Promise.all([
         Battery.getBatteryLevelAsync().catch(() => null),
-        Battery.getBatteryStateAsync().catch(() => Battery.BatteryState.UNKNOWN),
+        Battery.getBatteryStateAsync().catch(
+          () => Battery.BatteryState.UNKNOWN,
+        ),
         Battery.isLowPowerModeEnabledAsync().catch(() => null),
         Network.getNetworkStateAsync().catch(() => null),
       ]);
@@ -127,7 +129,7 @@ export const createLogService = ({
             idempotent: true,
           });
         }
-      })
+      }),
     );
   };
 

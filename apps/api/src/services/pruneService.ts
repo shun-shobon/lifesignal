@@ -16,7 +16,7 @@ type PruneResult = {
 
 export const pruneOldData = async (
   env: Env,
-  olderThanDays: number
+  olderThanDays: number,
 ): Promise<PruneResult> => {
   const cutoff = new Date(Date.now() - olderThanDays * DAY_MS);
   const cutoffIso = cutoff.toISOString();

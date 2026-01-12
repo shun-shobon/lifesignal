@@ -44,7 +44,7 @@ export default {
               retentionDays,
               cutoff: result.cutoff,
               deleted: result.deleted,
-            })
+            }),
           );
         } catch (error) {
           console.error(
@@ -52,10 +52,10 @@ export default {
               message: "scheduled_prune_failed",
               retentionDays,
               error: error instanceof Error ? error.message : String(error),
-            })
+            }),
           );
         }
-      })()
+      })(),
     );
   },
 };

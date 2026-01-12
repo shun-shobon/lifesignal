@@ -9,7 +9,7 @@ import { getTimeZone } from "../utils/format";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const fetchJson = async <T,>(url: string): Promise<T> => {
+const fetchJson = async <T>(url: string): Promise<T> => {
   const response = await fetch(url);
   if (!response.ok) {
     throw new Error(`${response.status} ${response.statusText}`);
@@ -19,7 +19,7 @@ const fetchJson = async <T,>(url: string): Promise<T> => {
 
 export const useDashboardData = () => {
   const [heartRate, setHeartRate] = useState<HeartRateSeriesResponse | null>(
-    null
+    null,
   );
   const [sleepToday, setSleepToday] = useState<SleepTodayResponse | null>(null);
   const [sleepWeek, setSleepWeek] = useState<SleepWeekResponse | null>(null);
@@ -36,14 +36,14 @@ export const useDashboardData = () => {
       const [heartRateData, sleepTodayData, sleepWeekData] = await Promise.all([
         fetchJson<HeartRateSeriesResponse>(
           `/api/dashboard/heart-rate?from=${encodeURIComponent(
-            from.toISOString()
-          )}&to=${encodeURIComponent(now.toISOString())}`
+            from.toISOString(),
+          )}&to=${encodeURIComponent(now.toISOString())}`,
         ),
         fetchJson<SleepTodayResponse>(
-          `/api/dashboard/sleep/today?tz=${encodeURIComponent(tz)}`
+          `/api/dashboard/sleep/today?tz=${encodeURIComponent(tz)}`,
         ),
         fetchJson<SleepWeekResponse>(
-          `/api/dashboard/sleep/week?tz=${encodeURIComponent(tz)}`
+          `/api/dashboard/sleep/week?tz=${encodeURIComponent(tz)}`,
         ),
       ]);
       setHeartRate(heartRateData);
@@ -54,7 +54,7 @@ export const useDashboardData = () => {
       setError(
         fetchError instanceof Error
           ? fetchError.message
-          : "データ取得に失敗しました"
+          : "データ取得に失敗しました",
       );
     } finally {
       setLoading(false);
