@@ -1,28 +1,17 @@
-import { useMemo } from "react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Suspense, lazy, useMemo } from "react";
 
-import { HeartRateTooltip } from "./components/HeartRateTooltip";
-import { SleepBarShape } from "./components/SleepBarShape";
 import { sleepStageMeta } from "./constants/sleepStages";
 import { useDashboardData } from "./hooks/useDashboardData";
 import type { SleepChartDatum } from "./types/dashboard";
 import {
   formatDateLabel,
   formatDuration,
-  formatSleepHourTick,
   formatTimeLabel,
-  formatTimeTick,
 } from "./utils/format";
+
+const HeartRateChart = lazy(() => import("./components/HeartRateChart"));
+const SleepStageChart = lazy(() => import("./components/SleepStageChart"));
+const SleepWeekChart = lazy(() => import("./components/SleepWeekChart"));
 
 const getNextDateKey = (dateKey: string) => {
   const [year, month, day] = dateKey.split("-").map(Number);
@@ -152,8 +141,8 @@ export default function App() {
                   loading
                     ? "rounded-full border border-amber-500/40 bg-amber-100 px-4 py-2 text-xs font-semibold text-amber-700"
                     : error
-                      ? "rounded-full border border-rose-500/40 bg-rose-100 px-4 py-2 text-xs font-semibold text-rose-700"
-                      : "rounded-full border border-emerald-500/40 bg-emerald-100 px-4 py-2 text-xs font-semibold text-emerald-700"
+                    ? "rounded-full border border-rose-500/40 bg-rose-100 px-4 py-2 text-xs font-semibold text-rose-700"
+                    : "rounded-full border border-emerald-500/40 bg-emerald-100 px-4 py-2 text-xs font-semibold text-emerald-700"
                 }
               >
                 {loading ? "更新中" : error ? "エラー" : "最新"}
@@ -203,51 +192,17 @@ export default function App() {
                 </div>
               ) : null}
             </div>
-            <div className="mt-4 h-[240px] rounded-2xl bg-gradient-to-br from-emerald-50 via-white to-sky-50 sm:mt-6 sm:h-[260px]">
+            <div className="mt-4 h-[240px] rounded-2xl bg-linear-to-br from-emerald-50 via-white to-sky-50 sm:mt-6 sm:h-[260px]">
               {heartRateSeries.length > 0 ? (
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart
-                    data={heartRateSeries}
-                    margin={{ left: 8, right: 20 }}
-                  >
-                    <defs>
-                      <linearGradient
-                        id="lineGradient"
-                        x1="0"
-                        y1="0"
-                        x2="1"
-                        y2="1"
-                      >
-                        <stop offset="0%" stopColor="#0e9488" />
-                        <stop offset="100%" stopColor="#4c7dff" />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="4 6" stroke="#e6e0d8" />
-                    <XAxis
-                      dataKey="time"
-                      type="number"
-                      domain={["dataMin", "dataMax"]}
-                      tickFormatter={formatTimeTick}
-                      tick={{ fill: "#6b6b6b", fontSize: 12 }}
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <YAxis
-                      tick={{ fill: "#6b6b6b", fontSize: 12 }}
-                      domain={["dataMin - 5", "dataMax + 5"]}
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <Tooltip content={<HeartRateTooltip />} />
-                    <Line
-                      type="monotone"
-                      dataKey="bpm"
-                      stroke="url(#lineGradient)"
-                      strokeWidth={3}
-                      dot={false}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
+                <Suspense
+                  fallback={
+                    <div className="flex h-full items-center justify-center text-sm text-slate-400">
+                      チャートを読み込み中...
+                    </div>
+                  }
+                >
+                  <HeartRateChart data={heartRateSeries} />
+                </Suspense>
               ) : (
                 <div className="flex h-full items-center justify-center text-sm text-slate-400">
                   データがまだありません
@@ -291,22 +246,18 @@ export default function App() {
                     </p>
                   </div>
                   <div className="mt-3 h-16">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={sleepStageChart} layout="vertical">
-                        <XAxis type="number" hide />
-                        <YAxis type="category" dataKey="name" hide />
-                        {sleepStage.items.map((item) => (
-                          <Bar
-                            key={item.key}
-                            dataKey={item.key}
-                            stackId="sleep"
-                            fill={item.color}
-                            isAnimationActive={false}
-                            radius={[8, 8, 8, 8]}
-                          />
-                        ))}
-                      </BarChart>
-                    </ResponsiveContainer>
+                    <Suspense
+                      fallback={
+                        <div className="flex h-full items-center justify-center text-xs text-slate-400">
+                          チャートを読み込み中...
+                        </div>
+                      }
+                    >
+                      <SleepStageChart
+                        data={sleepStageChart}
+                        items={sleepStage.items}
+                      />
+                    </Suspense>
                   </div>
                   <div className="mt-4 grid grid-cols-2 gap-3 text-xs text-slate-600">
                     {sleepStage.items.map((item) => (
@@ -315,7 +266,7 @@ export default function App() {
                           className="h-2.5 w-2.5 rounded-full"
                           style={{ backgroundColor: item.color }}
                         />
-                        <span className="font-mono uppercase tracking-[0.1em] text-slate-400">
+                        <span className="font-mono uppercase tracking-widest text-slate-400">
                           {item.label}
                         </span>
                         <span className="ml-auto text-slate-700">
@@ -349,51 +300,17 @@ export default function App() {
               </div>
             ))}
           </div>
-          <div className="mt-4 h-[300px] rounded-2xl bg-gradient-to-br from-emerald-50 via-white to-sky-50 sm:mt-6 sm:h-[360px]">
+          <div className="mt-4 h-[300px] rounded-2xl bg-linear-to-br from-emerald-50 via-white to-sky-50 sm:mt-6 sm:h-[360px]">
             {sleepWeekChartData.length > 0 ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={sleepWeekChartData}
-                  layout="vertical"
-                  margin={{ left: 8, right: 16, top: 8, bottom: 8 }}
-                  barCategoryGap={16}
-                >
-                  <XAxis
-                    type="number"
-                    domain={[0, 24]}
-                    ticks={[0, 6, 12, 18, 24]}
-                    tickFormatter={formatSleepHourTick}
-                    tick={{ fill: "#6b6b6b", fontSize: 12 }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    yAxisId="left"
-                    type="category"
-                    dataKey="label"
-                    tick={{ fill: "#6b6b6b", fontSize: 12 }}
-                    width={56}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    yAxisId="right"
-                    type="category"
-                    dataKey="endLabel"
-                    orientation="right"
-                    tick={{ fill: "#6b6b6b", fontSize: 12 }}
-                    width={56}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <Bar
-                    dataKey="total"
-                    barSize={30}
-                    shape={<SleepBarShape />}
-                    yAxisId="left"
-                  />
-                </BarChart>
-              </ResponsiveContainer>
+              <Suspense
+                fallback={
+                  <div className="flex h-full items-center justify-center text-sm text-slate-400">
+                    チャートを読み込み中...
+                  </div>
+                }
+              >
+                <SleepWeekChart data={sleepWeekChartData} />
+              </Suspense>
             ) : (
               <div className="flex h-full items-center justify-center text-sm text-slate-400">
                 睡眠区間データがまだありません
